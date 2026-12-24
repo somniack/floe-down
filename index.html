@@ -78,7 +78,7 @@ input::placeholder{color:#3f7482}
  h1{font-size:clamp(44px,15vw,92px)}
  #menu .slab{width:min(520px,100%);margin:0 auto 10px;padding:14px;gap:11px}
  #lobby{grid-template-columns:1fr;text-align:center}#lobby .row{justify-content:center}
- #scores{grid-template-columns:auto auto}#scores li{font-size:13px;padding:3px 8px 3px 4px}
+ #scores{grid-template-columns:auto auto;top:74px}#feed{top:196px}#scores li{font-size:13px;padding:3px 8px 3px 4px}
  .touch.playing #lobby p{display:none}
  .touch.inlobby #stick{bottom:290px}.touch.inlobby #dash{bottom:296px}
 }
@@ -337,15 +337,15 @@ const sun=new T.DirectionalLight('#ffe2b8',2.5);sun.position.set(-16,20,9);sun.c
 const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.75,...o}),mesh=(g,m,p,s,r)=>{const o=new T.Mesh(g,m);p&&o.position.set(...p);s&&o.scale.set(...s);r&&o.rotation.set(...r);o.castShadow=true;return o};
 {const g=new T.SphereGeometry(180,32,16),m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{a:{value:new T.Color('#ffd9b4')},b:{value:new T.Color('#5cc1d6')},s:{value:new T.Vector3(-.55,.16,-.82).normalize()}},vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'varying vec3 v;uniform vec3 a,b,s;void main(){vec3 n=normalize(v);vec3 c=mix(a,b,smoothstep(0.,.42,n.y));float d=dot(n,s);c=mix(c,vec3(1.,.93,.72),smoothstep(.9945,.996,d));c+=vec3(.35,.18,.05)*pow(max(d,0.),18.);gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'});scene.add(new T.Mesh(g,m))}
-const sea=new T.Mesh(new T.PlaneGeometry(380,380,90,90).rotateX(-PI/2),new T.ShaderMaterial({uniforms:{t:{value:0},rad:{value:9},deep:{value:new T.Color('#0a6a82')},lite:{value:new T.Color('#2aa9b8')},foam:{value:new T.Color('#c9f3f5')},hz:{value:new T.Color('#ffd9b4')}},
+const sea=new T.Mesh(new T.PlaneGeometry(380,380,90,90).rotateX(-PI/2),new T.ShaderMaterial({uniforms:{t:{value:0},rad:{value:9},far:{value:50},deep:{value:new T.Color('#0a6a82')},lite:{value:new T.Color('#2aa9b8')},foam:{value:new T.Color('#c9f3f5')},hz:{value:new T.Color('#ffd9b4')}},
  vertexShader:'uniform float t;varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y+=.16*sin(p.x*.35+t)+.16*sin(p.z*.42+t*1.3);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
- fragmentShader:`uniform float t,rad;uniform vec3 deep,lite,foam,hz;varying vec3 w;
+ fragmentShader:`uniform float t,rad,far;uniform vec3 deep,lite,foam,hz;varying vec3 w;
  vec2 h(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5);}
  float vor(vec2 p){vec2 i=floor(p),f=fract(p);float a=8.,b=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=.5+.4*sin(t*.7+6.28*h(i+g));float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}
  void main(){float d=length(w.xz),e=distance(cameraPosition,w);float v=vor(w.xz*.42);float near=1.-smoothstep(rad,rad+7.,d);vec3 c=mix(deep,lite,near*.75+.12*sin(w.x*.2+w.z*.3+t*.5));
  float ln=1.-smoothstep(.03,.09,v);c=mix(c,foam,ln*(.1+.42*near)*(1.-smoothstep(25.,90.,e)));
  float sp=pow(max(0.,1.-abs(w.x+w.z*.67+14.)/(16.+abs(w.z)*.35)),2.)*smoothstep(6.,-22.,w.z);c+=vec3(1.,.62,.3)*sp*.38*(1.-smoothstep(.02,.22,v));
- c=mix(c,hz,smoothstep(50.,175.,e));gl_FragColor=vec4(c,1.);
+ c=mix(c,hz,smoothstep(far,far+125.,e));gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`}));sea.position.y=-1.15;scene.add(sea);
 {const m=mat('#eafaff',{flatShading:true}),r=(i=>()=>(i=(i*16807)%2147483647)/2147483647)(77);
@@ -466,7 +466,7 @@ function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=min
  const ho=(camR+3)/Math.tan(cam.fov*PI/360),D=max(ho*.88,ho/cam.aspect*1.02)*(menu?(port?.8:.92):1);shake=max(0,shake-dt*1.6);const q=calm?0:shake*shake;
  const el=lerp(.8,.27,shift);cam.position.set(look.x+(random()-.5)*q*2,D*sin(el)+(random()-.5)*q*2,look.z+D*cos(el));cam.lookAt(look.x,lerp(-.5,2.6,shift),look.z+lerp(.6,0,shift));
  cam.setViewOffset(vw,vh,port?0:-shift*vw*.19,(port?shift*vh*.27:0)+lob*vh*.1,vw,vh);cam.updateMatrixWorld();
- scene.fog.near=D+18;scene.fog.far=D+170;sea.material.uniforms.t.value=T0;sea.material.uniforms.rad.value=camR;
+ scene.fog.near=D+18;scene.fog.far=D+170;sea.material.uniforms.t.value=T0;sea.material.uniforms.rad.value=camR;sea.material.uniforms.far.value=D+18;
  for(const b of scene.userData.bits)b.position.y=-1.05+.12*sin(T0+b.userData.b);
  for(let i=0;i<NF;i++){fa[i*3+1]-=dt*(.8+i%5*.2);fa[i*3]+=dt*.5*sin(T0*.5+i);if(fa[i*3+1]<-1)fa[i*3+1]=19}fg.attributes.position.needsUpdate=true;
  drawTiles(V.ti,dt,T0);drawPenguins(V,dt,T0);
