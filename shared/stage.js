@@ -22,3 +22,4 @@ export function sync(m,list,make,put){const s=new Set();for(const o of list){s.a
 export function makeLabel(){const d=document.createElement('div');$('names').append(d);return d}
 export function putLabel(d,p,mine,hide,x,y,z){if(d.nm!==p.nm||d.mine!==mine){d.nm=p.nm;d.mine=mine;d.textContent=p.nm;d.className=mine?'me':''}
  V3.set(x,y,z).project(cam);if(hide||V3.z>1){d.style.display='none';return}d.style.display='';d.style.transform=`translate(${((V3.x+1)*innerWidth/2).toFixed(1)}px,${((1-V3.y)*innerHeight/2).toFixed(1)}px) translate(-50%,-100%)`}
+export const canvasTex=(w,h,draw,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rx!==1||ry!==1){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry)}return t};

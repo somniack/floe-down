@@ -1,0 +1,9 @@
+:root{--display:DynaPuff;--ink:#3b1733;--deep:#a3261a;--ice:#fffaf4;--edge:#f0a9bf;--red:#d8452f;--rededge:#93271a;--field:#ffe1e9;--back:#1f7f86;--pill:#b0607a}
+h1{font-weight:700;font-size:clamp(60px,9vw,116px);line-height:.86}
+#big,#pos b,#code,#results h2{font-weight:700}
+#menu p{text-shadow:0 2px 0 var(--ink)}
+input::placeholder{color:#94506c}
+#map{width:176px;height:124px;image-rendering:pixelated;border:4px solid var(--ice);border-radius:10px}
+@media(min-width:761px) and (min-aspect-ratio:1/1){body.kit #feed{top:214px}}
+#big small{color:#fff;text-shadow:0 2px 0 var(--ink)}
+@media(max-width:760px),(max-aspect-ratio:1/1){h1{font-size:clamp(54px,17vw,120px)}#map{width:128px;height:90px}}

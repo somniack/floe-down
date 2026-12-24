@@ -16,11 +16,19 @@ export const resetHud=()=>{bigKey=scoreKey=hintKey=lobKey=''};
 export function big(a,b=''){const k=a+'\n'+b;if(k===bigKey)return false;bigKey=k;const g=$('big');g.replaceChildren(a,el('small',{textContent:b}));g.classList.remove('pop');void g.offsetWidth;g.classList.add('pop');return true}
 export function hint(h){if(h===hintKey)return;hintKey=h;$('hint').hidden=!h;$('hint').firstChild.textContent=h}
 /* rows: [{co,nm,val,dim}] in display order */
-export function scores(rows){const k=JSON.stringify(rows);if(k===scoreKey)return;scoreKey=k;$('scores').hidden=!rows.length;$('scores').replaceChildren(...rows.map(r=>{const i=el('i');i.style.setProperty('--k',COLS[r.co]);return el('li',{className:r.dim?'out':''},i,r.nm,el('b',{textContent:r.val}))}))}
+export function scores(rows){const k=JSON.stringify(rows);if(k===scoreKey)return;scoreKey=k;$('scores').hidden=!rows.length;$('scores').replaceChildren(...rows.map(r=>{const i=el('i');i.style.setProperty('--k',COLS[r.co]);return el('li',{className:(r.dim?'out ':'')+(r.me?'me':'')},i,r.nm,el('b',{textContent:r.val}))}))}
 export function lobby(S,{show,n,bots,start,ready=true,wait}){const k=[show,S.mode,n,bots,start,ready,S.code].join();if(k===lobKey)return;lobKey=k;const solo=S.mode==='solo',hum=n-bots;
  $('lobby').hidden=!show;document.body.classList.toggle('inlobby',show);$('code').textContent=solo?'Practice':S.code;$('copy').hidden=solo;$('copy').textContent='Copy invite link';$('start').hidden=$('bots').hidden=$('extra').hidden=!S.isHost;
  $('start').disabled=!ready;$('start').textContent=start;$('nbots').textContent=bots+(bots===1?' bot':' bots');$('less').disabled=!bots;$('more').disabled=n>=MAXP;
  $('ltext').textContent=solo?'Add as many bots as you like, then start.':!S.isHost?wait:hum<2?'Friends join with this code. Warm up while you wait, or add bots.':hum+' players here. Keep this tab open: the game runs on it.'}
+/* Badge, item pill, minimap and results table, for games that want them. */
+export function hudKit(S,onNext){document.body.classList.add('kit');const map=el('canvas',{id:'map',width:260,height:160}),pos=el('div',{id:'pos'},el('b'),el('span')),item=el('div',{id:'item',hidden:true}),res=el('div',{id:'results',className:'slab',hidden:true}),next=el('button',{className:'go'});let key='';
+ $('hud').append(map,pos,item,res);next.onclick=()=>{next.blur();if(S.isHost)onNext()};
+ return{map,badge(a,b){pos.hidden=!a;if(a){pos.firstChild.textContent=a;pos.lastChild.textContent=b}},
+  /* it: what is being carried, or ''. On touch it goes on the button instead. */
+  item(it,idle,touch){item.hidden=!it||touch;item.textContent='Space: '+it;$('dash').textContent=it||idle;$('dash').classList.toggle('idle',!it)},
+  /* rows: [{co,nm,me,cells:[..]}], or null to hide */
+  results(title,rows,button){res.hidden=!rows;if(!rows)return;const k=JSON.stringify([title,rows,button,S.isHost]);if(k===key)return;key=k;const tb=el('table');rows.forEach((r,n)=>{const i=el('i'),t=tb.insertRow();i.style.setProperty('--k',COLS[r.co]);if(r.me)t.className='me';t.append(el('td',{textContent:n+1}),el('td',{},i,r.nm),...r.cells.map(c=>el('td',{textContent:c})))});next.textContent=button;res.replaceChildren(el('h2',{textContent:title}),tb,S.isHost?next:el('p',{textContent:'The host moves on, or wait a few seconds.'}))}}}
 /* cfg: {id,title:[..],tagline,optKey,opts,optLabel,touch,onPick(key,i),onStart()} */
 export function initShell(S,cfg){const me=S.me;$('menu').querySelector('h1').append(...cfg.title.map(t=>el('span',{textContent:t})));$('tag').textContent=cfg.tagline;$('dash').textContent=cfg.touch;$('opts').ariaLabel=cfg.optLabel;
  const draw=()=>{const mk=(id,arr,key,save,f)=>$(id).replaceChildren(...arr.map((n,i)=>{const b=el('button',{type:'button'});b.setAttribute('aria-pressed',me[key]===i);f(b,n,i);b.onclick=()=>{me[key]=i;store.set(save,i);draw();cfg.onPick(key,i)};return b}));

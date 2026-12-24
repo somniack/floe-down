@@ -1,7 +1,7 @@
 // Household objects, one function per model name used in tracks.js.
-import {T,mat,mesh,SP} from '../shared/stage.js';
+import {T,mat,mesh,SP,canvasTex} from '../shared/stage.js';
 const{sin,cos,PI,random}=Math;
-export const canvasTex=(w,h,draw,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rx!==1||ry!==1){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry)}return t};
+export {canvasTex};
 const cyl=(a,b,h,n=36,o=false)=>new T.CylinderGeometry(a,b,h,n,1,o),bx=(w,h,d)=>new T.BoxGeometry(w,h,d),lathe=p=>new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),44);
 const G=(...k)=>{const g=new T.Group();if(k.length)g.add(...k);return g},shiny=(c,o)=>mat(c,{roughness:.25,...o});
 const wood=(a,b)=>canvasTex(256,256,(x,w,h)=>{x.fillStyle=a;x.fillRect(0,0,w,h);x.strokeStyle=b;for(let i=0;i<34;i++){x.globalAlpha=.12+random()*.25;x.lineWidth=1+random()*3;x.beginPath();const y=random()*h;x.moveTo(0,y);x.bezierCurveTo(w*.3,y+random()*14-7,w*.6,y+random()*14-7,w,y);x.stroke()}});

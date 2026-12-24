@@ -4,6 +4,7 @@ A growing set of small multiplayer browser games that share one engine.
 
 - **[Floe Down](https://somniack.github.io/floe-down/)**: penguin sumo on a melting ice floe
 - **[Crumb Cup](https://somniack.github.io/floe-down/crumb-cup/)**: toy car racing across household tables
+- **[Knit Wits](https://somniack.github.io/floe-down/knit-wits/)**: kittens fighting over a blanket with yarn
 
 ## Floe Down
 
@@ -27,6 +28,17 @@ Three laps, four tracks, up to eight cars. Race one track or the full cup.
 - Space (or Use) fires what you are carrying: Turbo, Marbles dropped behind you, or a homing Rubber band.
 - Drive off the table and you lose a few seconds. Table view and Chase view are on a button at the top.
 
+## Knit Wits
+
+Three 90-second rounds for up to eight kittens. Whoever has knitted the most blanket scores the most.
+
+- Steer with WASD, the arrow keys, a touch stick or a gamepad. Kittens never stop walking.
+- Leave your patch and you trail yarn. Get back to your colour and everything you looped is yours.
+- Cross a rival's yarn to snip it and take the squares it covered. Crossing your own snips you.
+- Space (or Leap) hops over yarn. It needs a few seconds to recharge.
+- Catnip makes you fast, the thimble protects your yarn, and the quilt bomb knits a patch on the spot.
+- Partway through each round the vacuum starts eating the blanket. Keep your yarn out of its way.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -34,7 +46,8 @@ Three laps, four tracks, up to eight cars. Race one track or the full cup.
 | `shared/` | Everything games have in common: `net` (WebRTC), `session` (host, guest, solo, prediction), `world` (seats and events), `input`, `audio`, `stage` (three.js), `shell` (menu, lobby, scores) |
 | `floe/` | Floe Down: `world` (rules), `scene`, `penguins`, `main` |
 | `crumb-cup/` | Crumb Cup: `tracks` (data), `world` (rules), `cars`, `props`, `table`, `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads |
+| `knit-wits/` | Knit Wits: `world` (rules and bots), `blanket` (blanket, yarn, room), `kittens`, `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance |
 
 **Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker.
 

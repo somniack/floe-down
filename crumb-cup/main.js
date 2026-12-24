@@ -4,7 +4,7 @@ import {T,scene,cam,R,calm,fit,portrait,vw,vh,puff,drawPuffs,sync} from '../shar
 import {Session} from '../shared/session.js';
 import {initInput,raw,isTouch} from '../shared/input.js';
 import {tone,hiss,engine} from '../shared/audio.js';
-import {el,initShell,hooks,profile,say,big,hint,scores,lobby} from '../shared/shell.js';
+import {el,initShell,hooks,profile,say,big,hint,scores,lobby,hudKit} from '../shared/shell.js';
 import {TRACKS} from './tracks.js';
 import {World,unpack,stepCar,LAPS,ITEMS} from './world.js';
 import {CARS,drawCars,clearCars} from './cars.js';
@@ -24,8 +24,7 @@ initInput();
 /* game-only controls */
 let chase=store.get('cc.cam')==='1';const camB=el('button',{id:'cam'});const camT=()=>camB.textContent=chase?'Chase view':'Table view';camT();camB.onclick=()=>{chase=!chase;store.set('cc.cam',chase?1:0);camT();camB.blur()};$('tools').prepend(camB);
 const picks=['Full cup',...TRACKS.map(t=>t.name)].map((n,i)=>{const b=el('button',{type:'button',textContent:n});b.onclick=()=>{S.W.choose(i);b.blur()};return b});$('extra').append(el('div',{className:'pick',id:'tracks'},...picks));$('extra').firstChild.ariaLabel='Track';
-const map=el('canvas',{id:'map',width:260,height:160}),pos=el('div',{id:'pos'},el('b'),el('span')),item=el('div',{id:'item'}),res=el('div',{id:'results',className:'slab',hidden:true}),next=el('button',{className:'go'});
-$('hud').append(map,pos,item,res);next.onclick=()=>{next.blur();if(S.isHost)S.W.next()};
+const kit=hudKit(S,()=>S.W.next()),map=kit.map;
 let was=false,camYaw=PI,myH=0;
 function readInput(){const k=raw();let s=k.kx,g=-k.kz;const m=hypot(k.x,k.z);
  /* A stick points where to go; the car turns itself that way. */
@@ -56,18 +55,17 @@ const ORD=n=>n+(['th','st','nd','rd'][n%10*(n<10||n>20)]||'th');
 const mx=map.getContext('2d');let mapT=null,mapKey=-1;
 function minimap(V){const t=TRACKS[V.ti],s=3.1,X=x=>130+x*s,Z=z=>80+z*s;if(mapKey!==V.ti){mapKey=V.ti;mapT=document.createElement('canvas');mapT.width=260;mapT.height=160;const c=mapT.getContext('2d');c.lineJoin='round';for(const[w,col]of[[17,'#ffffff'],[11,'#3a1020']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();t.S.forEach((q,i)=>c[i?'lineTo':'moveTo'](X(q.x),Z(q.z)));c.closePath();c.stroke()}}
  mx.clearRect(0,0,260,160);mx.drawImage(mapT,0,0);for(const p of[...V.P].sort((a,b)=>(a.id===S.meId)-(b.id===S.meId))){const m=p.id===S.meId;mx.beginPath();mx.arc(X(p.x),Z(p.z),m?9:6.5,0,7);mx.fillStyle=COLS[p.co];mx.fill();mx.lineWidth=m?4:2;mx.strokeStyle='#fff';mx.stroke()}}
-let resKey='',cnt='';
+let cnt='';
 function hud(V,ord){const g=S.playing,me=V.P.find(p=>p.id===S.meId),n=V.P.length,bots=V.P.filter(p=>p.bot).length,t=TRACKS[V.ti],race=g&&(V.ph==='play'||V.ph==='count'),touch=isTouch();
- scores(race?ord.map(p=>({co:p.co,nm:p.nm,val:V.races>1?p.score:'',dim:!!p.fin})):[]);
+ scores(race?ord.map(p=>({co:p.co,nm:p.nm,val:V.races>1?p.score:'',dim:!!p.fin,me:p.id===S.meId})):[]);
  let a='',b='';if(g){if(V.ph==='count'){a=V.pt>3?t.name:String(Math.ceil(V.pt));b=V.races>1?`Race ${V.race+1} of ${V.races}, ${LAPS} laps`:LAPS+' laps'}else if(V.ph==='play'&&performance.now()-goAt<800)a='Go!';else if(V.ph==='play'&&me?.fin){a=ORD(me.place);b=V.pt?`Race ends in ${Math.ceil(V.pt)}`:''}else if(V.ph==='over'){const w=[...V.P].sort((a,b)=>b.score-a.score)[0];a=w?w.nm:'';b=w?`wins the Crumb Cup with ${w.score} points`:''}}
  if(big(a,b)&&V.ph==='count'&&V.pt<=3&&a!==cnt)tone(440,440,.12,.2,'triangle');cnt=a;
- pos.hidden=!race||!me||!!me.fin;if(!pos.hidden){pos.firstChild.textContent=ORD(ord.indexOf(me)+1);pos.lastChild.textContent=`Lap ${clamp(floor(me.prog/t.N)+1,1,LAPS)} of ${LAPS}`}
- map.hidden=!g;if(g)minimap(V);const it=race&&me&&!me.fin?ITEMS[me.it]:'';item.hidden=!it||touch;item.textContent='Space: '+it;$('dash').textContent=it||'Use';$('dash').classList.toggle('idle',!it);
+ const run=race&&me&&!me.fin;kit.badge(run?ORD(ord.indexOf(me)+1):'',run?`Lap ${clamp(floor(me.prog/t.N)+1,1,LAPS)} of ${LAPS}`:'');
+ map.hidden=!g;if(g)minimap(V);kit.item(run?ITEMS[me.it]:'','Use',touch);
  const L=g&&(V.ph==='lobby'||V.ph==='over');lobby(S,{show:L,n,bots,start:V.ph==='over'?'Back to lobby':'Start race',wait:`Free drive on ${t.name}. The host starts the race.`});if(L)picks.forEach((b,i)=>b.setAttribute('aria-pressed',i===V.sel));
- res.hidden=!(g&&V.ph==='end');if(!res.hidden){const last=V.race+1>=V.races,k=[V.race,n,S.isHost,V.P.map(p=>p.got)].join();if(k!==resKey){resKey=k;const tb=el('table');for(const p of[...V.P].sort((a,b)=>a.place-b.place)){const i=el('i');i.style.setProperty('--k',COLS[p.co]);const r=tb.insertRow();if(p.id===S.meId)r.className='me';r.append(el('td',{textContent:p.place}),el('td',{},i,p.nm),el('td',{textContent:p.fin?p.fin.toFixed(2)+' s':'Did not finish'}),el('td',{textContent:'+'+p.got}),...(V.races>1?[el('td',{textContent:p.score+' pts'})]:[]))}
-   next.textContent=!last?'Next: '+TRACKS[(V.ti+1)%TRACKS.length].name:V.races>1?'See the champion':'Back to lobby';res.replaceChildren(el('h2',{textContent:t.name}),tb,S.isHost?next:el('p',{textContent:'The host moves on, or wait a few seconds.'}))}}
+ const ended=g&&V.ph==='end',last=V.race+1>=V.races;kit.results(t.name,ended?[...V.P].sort((a,b)=>a.place-b.place).map(p=>({co:p.co,nm:p.nm,me:p.id===S.meId,cells:[p.fin?p.fin.toFixed(2)+' s':'Did not finish','+'+p.got,...(V.races>1?[p.score+' pts']:[])]})):null,!last?'Next: '+TRACKS[(V.ti+1)%TRACKS.length].name:V.races>1?'See the champion':'Back to lobby');
  const early=(V.ph==='play'&&V.race===0&&performance.now()-goAt<6500)||V.ph==='lobby';let h='';
- if(g&&me&&!res.offsetParent&&V.ph!=='over'){if(V.ph==='play'&&me.it&&me.prog<t.N)h=touch?`Tap ${ITEMS[me.it]} to use it.`:'';else if(early&&V.ph==='play')h=touch?'Point the stick where you want to go.':'Up to drive, left and right to steer, down to brake.'}hint(h)}
+ if(g&&me&&!ended&&V.ph!=='over'){if(V.ph==='play'&&me.it&&me.prog<t.N)h=touch?`Tap ${ITEMS[me.it]} to use it.`:'';else if(early&&V.ph==='play')h=touch?'Point the stick where you want to go.':'Up to drive, left and right to steer, down to brake.'}hint(h)}
 
 /* ---------- frame loop ---------- */
 let K=null,built=-1,shift=1,lob=0,T0=0,last=performance.now(),zoom=1,eng=engine();const look=new T.Vector3(),cp=new T.Vector3(0,20,20);
