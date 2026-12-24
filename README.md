@@ -19,6 +19,10 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Goal Diggers](https://somniack.github.io/floe-down/goal-diggers/)**: garden football in two teams, where you can tunnel under the defence
 - **[Pier Pressure](https://somniack.github.io/floe-down/pier-pressure/)**: pirate boats race treasure home to their own piers across a woodblock-print sea
 
+## On a TV, with phones as controllers
+
+Boom Service can run on a big screen while everyone plays from their phone. Open it on a computer, choose **Play on a TV** (or add `?tv` to the address), and put that screen on the TV. People scan the code, pick a name and play: one thumb steers, the other presses the button. The first person to join starts each round. More games to follow.
+
 ## Floe Down
 
 A multiplayer party game for up to eight penguins on a melting ice floe. Slide into your friends, stay dry, and be first to 10 points.

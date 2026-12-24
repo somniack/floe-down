@@ -2,8 +2,9 @@
 // A game supplies: id, makeWorld(mode), unpack(snapshot), inp, packIn(inp), readIn(array), botNames, menuBots, soloBots.
 import {num,clamp,lerp,angLerp,ease} from './util.js';
 import {makeNet} from './net.js';
+import {Pads} from './pads.js';
 export class Session{
- constructor(game,me,hooks){Object.assign(this,{game,me,hooks,net:makeNet(game.id+'-'),mode:'menu',W:null,link:null,code:'',meId:0,buf:[],offset:null,events:[],pred:null,lastEv:0,gen:0,seq:0,sentAt:0,acc:0,pids:new Map()});
+ constructor(game,me,hooks){Object.assign(this,{game,me,hooks,net:makeNet(game.id+'-'),mode:'menu',W:null,link:null,code:'',meId:0,buf:[],offset:null,events:[],pred:null,lastEv:0,gen:0,seq:0,tv:false,pads:null,sentAt:0,acc:0,pids:new Map()});
   const tick=()=>{if(this.mode!=='menu')this.advance()};
   /* A worker timer keeps the host's game running while its tab is in the background. */
   try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'],{type:'text/javascript'})));w.onmessage=tick}catch{setInterval(tick,16)}
@@ -12,9 +13,9 @@ export class Session{
  get playing(){return this.mode!=='menu'}
  addBots(n){for(let j=0;j<n;j++){const nm=this.game.botNames.find(b=>!this.W.P.some(p=>p.nm===b));this.W.add({nm,co:Math.floor(Math.random()*8),ha:Math.floor(Math.random()*this.W.kinds),bot:1})}}
  dropBot(){const b=this.W.P.findLast(p=>p.bot);if(b)this.W.remove(b.id);return!!b}
- fresh(bots){this.W=this.game.makeWorld(this.mode);this.pids.clear();const inp=this.game.inp,p=this.W.add({...this.me,nm:this.me.nm||(this.mode==='host'?'Host':'You')});p.i=inp;p.n=inp.n;this.meId=p.id;this.addBots(bots);
+ fresh(bots){this.W=this.game.makeWorld(this.mode);this.pids.clear();const inp=this.game.inp,p=this.tv?{}:this.W.add({...this.me,nm:this.me.nm||(this.mode==='host'?'Host':'You')});p.i=inp;p.n=inp.n;this.meId=p.id||0;this.addBots(bots);
   this.simAt=performance.now();this.acc=0;this.lastEv=0;this.events.length=0;this.pred=null;this.hooks.reset()}
- menu(msg){this.gen++;this.link?.close();this.link=null;this.mode='menu';this.fresh(this.game.menuBots);this.hooks.menu(msg||'')}
+ menu(msg){this.gen++;this.link?.close();this.link=null;this.tv=false;this.pads=null;this.mode='menu';this.fresh(this.game.menuBots);this.hooks.menu(msg||'')}
  solo(){this.gen++;this.mode='solo';this.fresh(this.game.soloBots);this.hooks.enter()}
  async host(){const g=++this.gen;this.hooks.busy('Opening your game…');const A='ABCDEFGHJKMNPQRSTUVWXYZ',code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
   const who=pid=>this.W.P.find(q=>q.id===this.pids.get(pid));
@@ -24,6 +25,14 @@ export class Session{
     leave:pid=>{const p=who(pid);this.pids.delete(pid);if(p){this.hooks.say(p.nm+' left');this.W.remove(p.id)}}});
    if(g!==this.gen)return l.close();this.link=l;this.code=code;this.mode='host';this.fresh(0);location.hash=code;this.hooks.enter()}
   catch(e){if(g===this.gen)this.hooks.busy(e.message||'Could not open a game. Try again.',1)}}
+ /* A big screen: the game runs here with nobody playing on it, and phones are the controllers. Reloading keeps the same code if it can. */
+ async hostTv(want=''){const g=++this.gen;this.hooks.busy('Opening the big screen…');const A='ABCDEFGHJKMNPQRSTUVWXYZ',net=makeNet('floetv-');
+  for(let n=0;n<4;n++){const code=n<2&&/^[A-Z]{4}$/.test(want)?want:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
+   try{const l=await net.host(code,{join:(pid,h)=>this.pads?.join(pid,h),input:(pid,m)=>this.pads?.input(pid,m),leave:pid=>this.pads?.leave(pid)});
+    if(g!==this.gen)return l.close();this.link=l;this.code=code;this.mode='host';this.tv=true;this.pads=new Pads(this,this.tvCfg);this.fresh(0);location.hash=code;return this.hooks.enter()}
+   catch(e){if(g!==this.gen)return;if(e?.type!=='unavailable-id')return this.hooks.busy(e.message||'Could not open the big screen. Try again.',1);if(want)await new Promise(r=>setTimeout(r,1500))}}
+  this.hooks.busy('Could not open the big screen. Try again.',1)}
+ buzz(id,ms){this.pads?.buzz(id,ms)}
  async join(c){c=c.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4)return this.hooks.busy('Codes are four letters.',1);
   const g=++this.gen;this.hooks.busy('Joining '+c+'…');this.buf=[];this.offset=null;this.pred=null;this.lastSnap=0;let up=false;
   try{const l=await this.net.join(c,{nm:this.me.nm||'Player',co:this.me.co,ha:this.me.ha,k:this.me.k},{snap:s=>{if(g===this.gen)this.gotSnap(s)},lost:()=>{if(up&&g===this.gen)this.menu('The host closed the game.')}});
@@ -36,10 +45,10 @@ export class Session{
  advance(){const now=performance.now();
   if(this.mode==='client'){if(this.link&&now-(this.inAt||0)>=33){const a=this.game.packIn(this.game.inp),s=''+a;if(s!==this.inWas||now-this.inAt>250){this.inWas=s;this.inAt=now;this.link.send(a)}}
    if(this.lastSnap&&now-this.lastSnap>8000)this.menu('Lost the connection to the host.');return}
-  this.acc+=Math.min(.25,(now-this.simAt)/1000);this.simAt=now;while(this.acc>=1/60){this.W.step(1/60);this.acc-=1/60}
-  if(this.link&&now-this.sentAt>48){this.sentAt=now;const s=this.W.snap(++this.seq);
+  this.acc+=Math.min(.25,(now-this.simAt)/1000);this.simAt=now;this.pads?.tick();while(this.acc>=1/60){this.W.step(1/60);this.acc-=1/60}
+  if(this.link&&now-this.sentAt>48){this.sentAt=now;if(this.pads)this.link.send(pid=>this.pads.news(pid));else{const s=this.W.snap(++this.seq);
    /* A world with secrets has priv(playerId): each guest gets only their own answer, as s.me. */
-   this.link.send(this.W.priv?pid=>({...s,me:this.W.priv(this.pids.get(pid))}):s)}
+   this.link.send(this.W.priv?pid=>({...s,me:this.W.priv(this.pids.get(pid))}):s)}}
   if(this.playing||!document.hidden)this.collect(this.W.E)}
  /* Guests: the two snapshots around "100 ms ago", how far between them we are, and the newest. */
  window(){const b=this.buf,L=b.at(-1),t=performance.now()/1000+this.offset-.1;let A=b[0],B=L;for(let i=b.length-1;i>0;i--)if(b[i-1].t<=t){A=b[i-1];B=b[i];break}
