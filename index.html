@@ -262,7 +262,7 @@ const pids=new Map();
 const inp={x:0,z:0,b:0,n:0,c:0,lc:0};
 const getInput=v=>({x:num(v?.[0],-1,1),z:num(v?.[1],-1,1),b:v?.[2]?1:0,n:num(v?.[3],0,1e9)|0,c:num(v?.[4],0,1),lc:num(v?.[5],0,1)});
 const addBots=n=>{for(let j=0;j<n;j++){const nm=BOTS.find(b=>!W.P.some(p=>p.nm===b));W.add({nm,co:floor(random()*8),ha:floor(random()*4),bot:1})}};
-function freshWorld(bots){W=new World();pids.clear();const p=W.add({...me,nm:me.nm||'You'});p.i=inp;p.n=inp.n;meId=p.id;addBots(bots);simAt=performance.now();acc=0;lastEv=0;resetView()}
+function freshWorld(bots){W=new World();pids.clear();const p=W.add({...me,nm:me.nm||(mode==='host'?'Host':'You')});p.i=inp;p.n=inp.n;meId=p.id;addBots(bots);simAt=performance.now();acc=0;lastEv=0;resetView()}
 function advance(){if(mode==='client')return clientSend();const now=performance.now();acc+=min(.25,(now-simAt)/1000);simAt=now;while(acc>=1/60){W.step(1/60);acc-=1/60}
  if(link&&now-sentAt>48){sentAt=now;link.send(W.snap(++seq))}}
 let lastIn='',lastInAt=0;
