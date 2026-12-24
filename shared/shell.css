@@ -75,7 +75,7 @@ input::placeholder{color:#3f7482}
 }
 @media(prefers-reduced-motion:reduce){#big.pop{animation:none}}
 #lobby{pointer-events:auto}#lobby #extra{grid-column:1/-1}#extra:empty{display:none}
-#more-games{display:flex;gap:18px;flex-wrap:wrap}#more-games a{color:inherit;font-weight:700}
+#more-games{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:14px;line-height:1.5}#more-games a{color:inherit;font-weight:700}
 /* Optional HUD parts from the kit: badge, item pill, minimap, results */
 #map{position:absolute;right:14px;top:74px;width:182px;height:112px;filter:drop-shadow(0 3px 0 #0003)}
 #pos{position:absolute;left:50%;top:12px;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:0 3px 0 var(--deep)}

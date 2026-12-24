@@ -1,0 +1,14 @@
+:root{--display:'Lilita One';--ink:#1c1f63;--deep:#10123f;--ice:#fffaf0;--edge:#9db4ff;--red:#0d8a7c;--rededge:#075047;--field:#e2e8ff;--back:#262b7d}
+h1{font-size:clamp(60px,9.4vw,122px);line-height:.88}
+#menu p{text-shadow:0 2px 0 var(--ink)}
+input::placeholder{color:#5a639c}
+#map{display:none}
+#big{top:15%;font-size:clamp(36px,7vw,88px)}
+#big small{color:#fff;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink)}
+#names div{color:#fff;font-size:13px;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink),0 0 4px var(--ink)}
+#names .me{font-size:15px}
+#c{cursor:crosshair}
+body.kit #feed{top:74px}
+@media(max-width:760px),(max-aspect-ratio:1/1){h1{font-size:clamp(56px,18vw,130px)}body.kit #feed{top:104px}body.kit #big{top:30%}#feed div:not(:last-child){display:none}}
+@media(max-aspect-ratio:1/1){.touch.playing #hint{bottom:14px;right:140px;padding:0 0 0 14px;text-align:left;font-size:14px}.touch.playing.inlobby #hint{display:none}}
+.touch.playing #hint{bottom:14px}@media(min-aspect-ratio:1/1){.touch.playing #hint{padding:0 170px}}

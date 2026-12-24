@@ -33,7 +33,7 @@ export function hudKit(S,onNext){document.body.classList.add('kit');const map=el
 export function initShell(S,cfg){const me=S.me;$('menu').querySelector('h1').append(...cfg.title.map(t=>el('span',{textContent:t})));$('tag').textContent=cfg.tagline;$('dash').textContent=cfg.touch;$('opts').ariaLabel=cfg.optLabel;
  const draw=()=>{const mk=(id,arr,key,save,f)=>$(id).replaceChildren(...arr.map((n,i)=>{const b=el('button',{type:'button'});b.setAttribute('aria-pressed',me[key]===i);f(b,n,i);b.onclick=()=>{me[key]=i;store.set(save,i);draw();cfg.onPick(key,i)};return b}));
   mk('cols',COLS,'co','co',(b,c,i)=>{b.style.setProperty('--k',c);b.ariaLabel=CNAME[i]});mk('opts',cfg.opts,'ha',cfg.optKey,(b,n)=>b.textContent=n)};draw();
- $('more-games').append(...GAMES.filter(g=>g.id!==cfg.id).map(g=>el('a',{href:ROOT+g.path,textContent:'Play '+g.name})));
+ $('more-games').append('Also play:',...GAMES.filter(g=>g.id!==cfg.id).map(g=>el('a',{href:ROOT+g.path,textContent:g.name})));
  $('name').value=me.nm;$('name').oninput=e=>{me.nm=e.target.value.trim();store.set('nm',me.nm)};
  $('host').onclick=()=>{audio();S.host()};$('jf').onsubmit=e=>{e.preventDefault();audio();S.join($('jc').value)};$('solo').onclick=()=>{audio();S.solo()};$('leave').onclick=()=>S.menu();
  $('more').onclick=e=>{S.addBots(1);e.target.blur()};$('less').onclick=e=>{S.dropBot();e.target.blur()};$('start').onclick=e=>{e.target.blur();cfg.onStart()};

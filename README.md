@@ -7,6 +7,7 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Knit Wits](https://somniack.github.io/floe-down/knit-wits/)**: kittens fighting over a blanket with yarn
 - **[Odd Bot Out](https://somniack.github.io/floe-down/odd-bot-out/)**: find your friends hiding among forty dancing robots
 - **[Dung Ho!](https://somniack.github.io/floe-down/dung-ho/)**: two teams of beetles rolling balls home across a garden
+- **[Putter Space](https://somniack.github.io/floe-down/putter-space/)**: gravity golf for hamsters among giant snack planets
 
 ## Floe Down
 
@@ -66,6 +67,17 @@ Marigolds against Bluebells, up to four a side, three 100-second rounds in three
 
 The host can mix up the teams in the lobby. Uneven teams are evened out when a round starts.
 
+## Putter Space
+
+Six holes picked from nine, up to eight hamsters, everyone playing at once.
+
+- Aim with the mouse, the arrow keys, a touch stick or a gamepad. Hold click, Space or Putt for power, and let go to shoot.
+- Planets bend your shot, and the black hole pulls you in when you get close.
+- Fewest strokes wins the hole, and ties go to whoever got in first. A hole in one is worth 5 extra.
+- Once someone is in, everyone else has 25 seconds.
+- Stars are worth 2 points. Hitting a perched hamster knocks them off their planet.
+- Suns and deep space cost an extra stroke. Jelly bounces, and doughnuts are wormholes.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -76,9 +88,10 @@ The host can mix up the teams in the lobby. Uneven teams are evened out when a r
 | `knit-wits/` | Knit Wits: `world` (rules and bots), `blanket` (blanket, yarn, room), `kittens`, `main` |
 | `odd-bot-out/` | Odd Bot Out: `world` (rules and bots), `robots`, `disco` (room and floor), `main` |
 | `dung-ho/` | Dung Ho!: `world` (rules, ball physics, yards, bots), `garden`, `beetles`, `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! |
+| `putter-space/` | Putter Space: `courses` (data), `world` (gravity, rules, bots), `space`, `hamsters`, `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole |
 
-**Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker.
+**Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker. Golf holes work the same way: edit `putter-space/courses.js` and run `check-putter`.
 
 **Add a game:** make a folder with a world that extends `BaseWorld` and a `main.js` that creates a `Session`, then list it in `shared/games.js`.
 

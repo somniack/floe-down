@@ -1,0 +1,11 @@
+// Checks every Putter Space course can be finished, and plays bot matches. Run: node tools/check-putter.mjs
+import {World,COURSES,bodies,perch,trial,unpack,RB,IN,HOLES} from '../putter-space/world.js';
+const pct=(a,b)=>(100*a/b).toFixed(1)+'%';
+COURSES.forEach((C,ci)=>{const B=bodies(C,0);
+ /* Nothing may sit on the hole, a star or a wormhole, and no planets may touch. */
+ for(let t=0;t<40;t+=.5){const Q=bodies(C,t);for(const[n,x,z,gap]of[['hole',...C.hole,1.6],...C.stars.map(s=>['star',...s,-9]),...(C.worm||[]).map(s=>['worm',...s,1.5])])for(const q of Q)if(Math.hypot(q.x-x,q.z-z)<q.r+gap)throw Error(C.nm+': '+n+' is blocked');for(let i=0;i<Q.length;i++)for(let j=i+1;j<Q.length;j++)if(Math.hypot(Q[i].x-Q[j].x,Q[i].z-Q[j].z)<Q[i].r+Q[j].r)throw Error(C.nm+': planets overlap')}
+ let one=0,n=0;const ends={};for(const off of[-1.2,-.6,0,.6,1.2]){const b={on:0,a:C.tee+off};perch(b,B);for(let k=0;k<1000;k++){const r=trial(C,3+k%5,b,b.a+(k%50/49-.5)*2.9,(k/50|0)/19,8);n++;ends[r.e||'none']=(ends[r.e||'none']||0)+1;if(r.e==='in')one++}}
+ let str=0,done=0,tot=0,time=0;for(let g=0;g<6;g++){const w=new World();for(let i=0;i<5;i++)w.add({nm:'H'+i,co:i,bot:1});w.deck=[ci];w.hole=0;w.go();for(let k=0;k<60*70&&w.ph!=='end';k++){w.step(1/60);for(const p of w.P)if(!Number.isFinite(p.x+p.z))throw Error('broken position')}for(const p of w.P){tot++;if(p.st===IN){done++;str+=p.str;time+=p.at}}}
+ if(!done)throw Error(C.nm+' was never finished');console.log(C.nm.padEnd(17),'one-shot',pct(one,n).padStart(6),' bots finish',pct(done,tot).padStart(6),' strokes',(str/done).toFixed(1),' seconds',(time/done).toFixed(0).padStart(2),' lost',pct((ends.out||0)+(ends.burn||0),n))});
+let bytes=0,ev={};for(const n of[1,2,8]){const w=new World();for(let i=0;i<n;i++)w.add({nm:'Hamster '+i,co:i,bot:1});w.start();let k=0,seen=0;while(w.ph!=='over'&&k++<60*500){w.step(1/60);for(const e of w.E)if(e[0]>seen){seen=e[0];ev[e[1]]=(ev[e[1]]||0)+1}if(k%40===0){const s=JSON.stringify(w.snap(1));bytes=Math.max(bytes,s.length);unpack(JSON.parse(s))}}if(w.ph!=='over')throw Error('match never ended');console.log(n+' players: match took',(k/60).toFixed(0)+'s, scores',w.P.map(p=>p.score).sort((a,b)=>b-a).join(' '))}
+console.log('largest message',bytes,'events',JSON.stringify(ev));
