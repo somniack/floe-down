@@ -12,6 +12,7 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Spice Invaders](https://somniack.github.io/floe-down/spice-invaders/)**: flying condiments shooting down hot peppers together
 - **[Sprout of Order](https://somniack.github.io/floe-down/sprout-of-order/)**: an ordering puzzle growing on a sleeping tortoise
 - **[Butte Heads](https://somniack.github.io/floe-down/butte-heads/)**: goats racing up a rock tower ahead of a flood
+- **[Conger Line](https://somniack.github.io/floe-down/conger-line/)**: eels leading conga lines round an undersea disco
 
 ## Floe Down
 
@@ -129,6 +130,16 @@ One to eight goats climb up and around a rock tower while a flood rises below th
 - The first to the top scores 10. After that you can drop rocks on everyone else.
 - If the flood catches you, you lose a bell and climb out on a ledge above it. The host sets how fast it rises.
 
+## Conger Line
+
+One to eight eels collect sea creatures into a conga line and cash them in at a disco clam. Three dance floors, 90 seconds each.
+
+- Steer with the arrow keys or WASD. Eels never stop swimming. Space dashes.
+- Swim into creatures and they join your line. A golden seahorse counts as three.
+- Swim to the glowing clam to cash in. Long lines pay far more: 5 dancers are worth 9 points, 10 are worth 26 and 20 are worth 86. The clam moves every 18 seconds.
+- Hit someone else's line and you lose your own. Dash through it and you cut it, and the loose dancers are anyone's.
+- Everything pays double in the last 20 seconds of each song.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -144,7 +155,8 @@ One to eight goats climb up and around a rock tower while a flood rises below th
 | `spice-invaders/` | Spice Invaders: `world` (weapons, waves, bosses, bots), `ink` (comic-book drawing), `foes`, `ships`, `main` |
 | `sprout-of-order/` | Sprout of Order: `rules` (the puzzle), `puzzles` (the islands), `world` (votes, races, bots), `things` (models), `isle` (tortoise and gardeners), `main` |
 | `butte-heads/` | Butte Heads: `climb` (towers and goat movement), `world` (rules, flood, bots), `tower` (rock, ledges, water), `goats`, `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads |
+| `conger-line/` | Conger Line: `swim` (floors, swimming, trails), `world` (rules, bots), `club` (tiles, coral, clam), `eels`, `band` (music), `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads. `node tools/check-conger.mjs` plays bot games of Conger Line |
 
 **Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker. Golf holes work the same way: edit `putter-space/courses.js` and run `check-putter`.
 
