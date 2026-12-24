@@ -26,10 +26,10 @@ export class Session{
    if(g!==this.gen)return l.close();this.link=l;this.code=code;this.mode='host';this.fresh(0);location.hash=code;this.hooks.enter()}
   catch(e){if(g===this.gen)this.hooks.busy(e.message||'Could not open a game. Try again.',1)}}
  /* A big screen: the game runs here with nobody playing on it, and phones are the controllers. Reloading keeps the same code if it can. */
- async hostTv(want=''){const g=++this.gen;this.hooks.busy('Opening the big screen…');const A='ABCDEFGHJKMNPQRSTUVWXYZ',net=makeNet('floetv-');
+ async hostTv(want=''){const g=++this.gen;this.hooks.busy('Opening the big screen…');const A='ABCDEFGHJKMNPQRSTUVWXYZ',net=this.hub||makeNet('floetv-');
   for(let n=0;n<4;n++){const code=n<2&&/^[A-Z]{4}$/.test(want)?want:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
    try{const l=await net.host(code,{join:(pid,h)=>this.pads?.join(pid,h),input:(pid,m)=>this.pads?.input(pid,m),leave:pid=>this.pads?.leave(pid)});
-    if(g!==this.gen)return l.close();this.link=l;this.code=code;this.mode='host';this.tv=true;this.pads=new Pads(this,this.tvCfg);this.fresh(0);location.hash=code;return this.hooks.enter()}
+    if(g!==this.gen)return l.close();this.link=l;this.code=code;this.mode='host';this.tv=true;this.pads=new Pads(this,this.tvCfg);this.fresh(0);location.hash=code;this.hooks.enter();return l.start?.()}
    catch(e){if(g!==this.gen)return;if(e?.type!=='unavailable-id')return this.hooks.busy(e.message||'Could not open the big screen. Try again.',1);if(want)await new Promise(r=>setTimeout(r,1500))}}
   this.hooks.busy('Could not open the big screen. Try again.',1)}
  buzz(id,ms){this.pads?.buzz(id,ms)}

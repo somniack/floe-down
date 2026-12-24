@@ -1,0 +1,3 @@
+// Draws a QR code on a canvas.
+let lib;const load=()=>lib??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=()=>ok(window.qrcode);s.onerror=()=>{lib=null;no()};document.head.append(s)});
+export async function qr(c,text){const make=await load(),r=make(0,'M');r.addData(text);r.make();const n=r.getModuleCount(),k=8,m=3;c.width=c.height=(n+m*2)*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(r.isDark(i,j))x.fillRect((j+m)*k,(i+m)*k,k,k)}

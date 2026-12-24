@@ -21,9 +21,11 @@ A growing set of small multiplayer browser games that share one engine.
 
 ## On a TV, with phones as controllers
 
-Seven games can run on a big screen while everyone plays from their phone: Floe Down, Odd Bot Out, Putter Space, Coop d'État, Spice Invaders, Boom Service and Kung Food. Open one on a computer, choose **Play on a TV** (or add `?tv` to the address), and put that screen on the TV. People scan the code, pick a name and play: one thumb steers, the other presses the button. The first person to join starts each round.
+**[Open the TV menu](https://somniack.github.io/floe-down/tv/)** on a computer and put that screen on the TV. Everyone scans the code once and stays connected all evening. Each player steers a counter onto the game they want and presses Vote; the game with the most votes opens, and ties are drawn at random. The first person to join starts each match and can go back to the menu with "All games".
 
-Hold the phone sideways for the most room. To change games without scanning again, keep the code: open the next game with `?tv#CODE`, and the phones follow.
+Seven games work this way: Floe Down, Odd Bot Out, Putter Space, Coop d'État, Spice Invaders, Boom Service and Kung Food. **Play on a TV** in any of them opens the menu with that game already chosen. Hold the phone sideways for the most room.
+
+To add a game to the menu, give it a `tv` entry in `shared/games.js` and a short clip in `tv/clips/`.
 
 To try a game without a phone, see `tools/try-phones.js`.
 

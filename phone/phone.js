@@ -28,13 +28,13 @@ function got(s){if(!s||!(s.q>lastQ))return;lastQ=s.q;heard=performance.now();con
  if(s.ph!=='lobby')editing=false;
  say(s.full?'The game is full. You can join when someone leaves.':performance.now()<tellTo?tell:'');draw();
  if(buzz>=0&&s.buzz[0]>buzz){try{navigator.vibrate?.(s.buzz[1])}catch{}if(s.buzz[1]>200){document.body.classList.remove('hit');void document.body.offsetWidth;document.body.classList.add('hit')}}buzz=s.buzz[0]}
-let picks='';function draw(){const s=v,p=s.me;if(!p||editing){show('sit');paint(COLS[me.co]);$('game').textContent=s.g;$('ol').textContent=s.ol;$('in').textContent=p?'Done':'Join';$('in').disabled=s.full;if(document.activeElement!==$('name'))$('name').value=me.nm;
+let picks='',sure=0;function draw(){const s=v,p=s.me;if(!p||editing){show('sit');paint(COLS[me.co]);$('game').textContent=s.g;$('ol').textContent=s.ol;$('of').hidden=!s.opts.length;if(s.opts.length&&me.ha>=s.opts.length)me.ha=0;$('in').textContent=p?'Done':'Join';$('in').disabled=s.full;if(document.activeElement!==$('name'))$('name').value=me.nm;
   const key=JSON.stringify([s.opts,s.used,me.co,me.ha]);if(key!==picks){picks=key;
    $('cols').replaceChildren(...COLS.map((c,i)=>{const b=Object.assign(document.createElement('button'),{type:'button',ariaLabel:CNAME[i],disabled:s.used.includes(i)});b.style.setProperty('--c',c);b.setAttribute('aria-pressed',i===me.co);b.onclick=()=>{me.co=i;draw()};return b}));
    $('opts').replaceChildren(...s.opts.map((t,i)=>{const b=Object.assign(document.createElement('button'),{type:'button',textContent:t});b.setAttribute('aria-pressed',i===me.ha);b.onclick=()=>{me.ha=i;draw()};return b}))}return}
  show('pad');paint(COLS[p.co]);const lobby=s.ph==='lobby',set=(e,t)=>{if(e.textContent!==t)e.textContent=t};
- set($('me').firstChild,p.nm);set($('me').lastChild,p.score+(p.score===1?' point':' points'));$('look').hidden=!lobby;$('bots').hidden=!(lobby&&s.lead);set($('bots').children[1],s.bots+(s.bots===1?' bot':' bots'));$('less').disabled=!s.bots;$('more').disabled=s.n>=8;
- $('go').hidden=!(s.lead&&s.go);set($('go'),s.go||'');const tip=lobby&&!full.can&&innerHeight>innerWidth?'Turn your phone sideways for more room. ':'';set($('note'),tip+p.note||(!s.lead&&s.go&&s.who?`${s.who} moves the game on.`:''));
+ set($('me').firstChild,p.nm);set($('me').lastChild,p.score==null?'':p.score+(p.score===1?' point':' points'));$('look').hidden=!lobby;$('bots').hidden=!(lobby&&s.lead&&s.bots>=0);set($('bots').children[1],s.bots+(s.bots===1?' bot':' bots'));$('less').disabled=!s.bots;$('more').disabled=s.n>=8;
+ $('home').hidden=!(s.lead&&s.hub);set($('home'),performance.now()<sure?'End this game?':'All games');$('go').hidden=!(s.lead&&s.go);set($('go'),s.go||'');const tip=lobby&&!full.can&&innerHeight>innerWidth?'Turn your phone sideways for more room. ':'';set($('note'),tip+p.note||(!s.lead&&s.go&&s.who?`${s.who} moves the game on.`:''));
  const st=p.stats.map(([a,b])=>a+(b===''?'':' '+b)).join('\n');if($('stats').dataset.k!==st){$('stats').dataset.k=st;$('stats').replaceChildren(...st.split('\n').filter(Boolean).map(t=>Object.assign(document.createElement('span'),{textContent:t})))}
  set($('act').firstChild,p.act);$('act').classList.toggle('wait',!p.ready);const b=$('act2');b.hidden=!p.act2;set(b,p.act2||'');b.classList.toggle('wait',!p.ready2);b.classList.toggle('hot',!!p.hot2)}
 /* ---------- controls ---------- */
@@ -72,6 +72,8 @@ $('name').oninput=()=>me.nm=$('name').value.trim();
 $('sf').onsubmit=e=>{e.preventDefault();$('name').blur();store.set('nm',me.nm);store.set('co',me.co);store.set('ph.ha',me.ha);editing=false;request('sit',{nm:me.nm,co:me.co,ha:me.ha});if(v?.me)draw();
  guard();/* Wait for the keyboard to go first. */setTimeout(()=>{full();settle()},350);setTimeout(()=>{awake();settle()},700)};
 $('look').onclick=()=>{Object.assign(me,{nm:v.me.nm,co:v.me.co,ha:v.me.ha});release();editing=true;draw()};
+/* Leaving a match for the menu ends it for everyone, so that takes a second press. */
+$('home').onclick=()=>{const now=performance.now();if(v.ph==='lobby'||v.ph==='over'||now<sure){sure=0;request('menu')}else{sure=now+3000;setTimeout(()=>v&&draw(),3050)}draw()};
 $('go').onclick=()=>request('go');$('less').onclick=()=>request('bot',-1);$('more').onclick=()=>request('bot',1);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(/^[A-Z]{4}$/.test(h)&&h!==code)open(h)});
 const start=location.hash.slice(1).toUpperCase();if(/^[A-Z]{4}$/.test(start)){show('');open(start)}else $('code').focus();

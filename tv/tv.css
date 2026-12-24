@@ -1,0 +1,39 @@
+/* A games table seen from above: cards laid out on green felt, and a counter for each player. Sizes follow the smaller side of the screen (--u is 1% of a 16:9 picture's width). */
+:root{--u:min(1vw,1.7778vh);--felt:#14684f;--deep:#0b4737;--ink:#10231c;--pick:#ffd21f;color-scheme:light}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden;background:var(--felt);color:#fff;font:700 calc(var(--u)*1.5)/1.3 Rubik,system-ui,sans-serif;cursor:default}
+[hidden]{display:none!important}
+#wall{position:fixed;inset:0;margin:auto;width:calc(var(--u)*100);height:calc(var(--u)*56.25);padding:calc(var(--u)*2.2) calc(var(--u)*2.6) calc(var(--u)*2);display:grid;grid-template-rows:auto 1fr;gap:calc(var(--u)*1.5)}
+header{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*8)}
+h1{font-weight:800;font-size:calc(var(--u)*4.4);line-height:1}
+#how{font-size:calc(var(--u)*1.8);margin-top:calc(var(--u)*.7)}
+#clock{font-weight:800;font-size:calc(var(--u)*7.6);line-height:1;font-variant-numeric:tabular-nums;color:var(--pick)}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:calc(var(--u)*1.6)}
+.card{border:0;padding:calc(var(--u)*.6);border-radius:calc(var(--u)*1.1);background:#fff;color:var(--ink);font:inherit;text-align:left;display:flex;flex-direction:column;box-shadow:0 calc(var(--u)*.6) 0 var(--deep);transition:transform .16s,opacity .3s;cursor:pointer;position:relative}
+.pic{border-radius:calc(var(--u)*.7);overflow:hidden;aspect-ratio:16/9;background:var(--deep)}
+.pic video{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.22)}
+.card b{font-weight:400;font-size:calc(var(--u)*2.15);line-height:1.15;margin:calc(var(--u)*.65) calc(var(--u)*.3) calc(var(--u)*.2);white-space:nowrap}
+.card p{font-weight:500;font-size:calc(var(--u)*1.3);line-height:1.25;margin:0 calc(var(--u)*.3)}
+.card i{position:absolute;right:calc(var(--u)*1.1);top:calc(var(--u)*1.1);font-style:normal;font-size:calc(var(--u)*1.1);background:var(--ink);color:#fff;border-radius:99px;padding:.15em .7em}
+.card.lit{outline:calc(var(--u)*.7) solid var(--pick);transform:scale(1.03)}
+.settled .card:not(.lit){opacity:.45}
+.card:focus-visible{outline:calc(var(--u)*.4) solid #fff;outline-offset:calc(var(--u)*.3)}
+#scan{display:grid;grid-template-columns:58% 1fr;gap:calc(var(--u)*1);align-items:center;align-content:center}
+#scan canvas{width:100%;image-rendering:pixelated;border-radius:calc(var(--u)*.7);background:#fff;aspect-ratio:1}
+h2{font-weight:800;font-size:calc(var(--u)*1.7);line-height:1.1}
+#code{display:block;font-weight:800;font-size:calc(var(--u)*2.7);letter-spacing:.06em;line-height:1.3}
+#url{font-weight:500;font-size:calc(var(--u)*1.05);overflow-wrap:anywhere;line-height:1.25}
+/* A counter hovers until its owner votes, then sits flat with a tick. */
+#counters{position:fixed;inset:0;pointer-events:none}
+.ct{position:absolute;left:0;top:0;display:flex;align-items:center;height:calc(var(--u)*2.5);padding:0 calc(var(--u)*.9);border-radius:99px;font-weight:800;font-size:calc(var(--u)*1.35);white-space:nowrap;background:var(--k);color:var(--t);border:calc(var(--u)*.22) solid #fff;box-shadow:0 calc(var(--u)*.75) calc(var(--u)*.5) #0006;transition:translate .2s cubic-bezier(.3,1.3,.5,1),scale .14s,box-shadow .14s;scale:1.04}
+.ct.on{scale:1;box-shadow:0 calc(var(--u)*.15) 0 #0008;border-color:var(--ink);outline:calc(var(--u)*.22) solid #fff}
+.ct.on::before{content:"✓";margin-right:.35em}
+.ct.away{opacity:.45}
+#stage,#stage iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
+#cover{position:fixed;inset:0;background:var(--deep);display:grid;place-items:center;align-content:end;text-align:center;overflow:hidden;transition:opacity .5s}
+#cover.gone{opacity:0;pointer-events:none}
+#cover video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cover b,#cover p{position:relative;background:#fff;color:var(--ink)}
+#cover b{font-weight:400;font-size:calc(var(--u)*6);line-height:1.1;padding:calc(var(--u)*1.4) calc(var(--u)*3) calc(var(--u)*.8);border-radius:calc(var(--u)*1.4) calc(var(--u)*1.4) 0 0}
+#cover p{font-size:calc(var(--u)*1.9);padding:calc(var(--u)*.6) calc(var(--u)*2.4) calc(var(--u)*1.2);border-radius:calc(var(--u)*1.4);margin-bottom:calc(var(--u)*3)}
+@media(prefers-reduced-motion:reduce){.ct,.card,#cover{transition:none}}

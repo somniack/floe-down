@@ -16,9 +16,9 @@
 <body>
 <main id="enter"><h1>Join the game</h1><form id="cf"><label>Code on the big screen<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"></label><button>Connect</button></form></main>
 <main id="sit" hidden><h1 id="game"></h1><form id="sf"><label>Your name<input id="name" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
-<fieldset><legend>Colour</legend><div id="cols"></div></fieldset><fieldset><legend id="ol"></legend><div id="opts"></div></fieldset><button id="in">Join</button></form></main>
+<fieldset><legend>Colour</legend><div id="cols"></div></fieldset><fieldset id="of"><legend id="ol"></legend><div id="opts"></div></fieldset><button id="in">Join</button></form></main>
 <section id="pad" hidden>
-<header><div id="me"><b></b><span></span></div><div id="room"><button id="look" type="button">Change look</button><div id="bots"><button id="less" type="button" aria-label="Remove a bot">−</button><span></span><button id="more" type="button" aria-label="Add a bot">+</button></div><button id="go" type="button"></button></div></header>
+<header><div id="me"><b></b><span></span></div><div id="room"><button id="home" type="button" hidden></button><button id="look" type="button">Change look</button><div id="bots"><button id="less" type="button" aria-label="Remove a bot">−</button><span></span><button id="more" type="button" aria-label="Add a bot">+</button></div><button id="go" type="button"></button></div></header>
 <div id="move" aria-label="Move: drag anywhere on this side"><div id="base"><i></i></div></div><div id="act" role="button" aria-label="Action"><span></span><div id="act2" role="button" hidden></div></div>
 <footer><p id="note"></p><div id="stats"></div></footer>
 </section>
