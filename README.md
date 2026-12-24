@@ -109,7 +109,7 @@ An ordering puzzle for one to eight, made in admiration of the GROW games at [ey
 
 - Plant eight things on the tortoise's back, one a turn. Everything already planted grows a little each turn.
 - Some things only grow once another is big enough, and some get hurt if they are too small. The order is the puzzle.
-- **Together**: everyone has one chip. Move it over the grid to what you think comes next, and your gardener runs to that plot. When the turn timer runs out, the panel with the most chips is planted. The game names who breaks ties, and the host sets the timer. Five tries an island. Each player gets private clues and can share them.
+- **Together**: everyone has one chip. Move it over the grid to what you think comes next, and your gardener runs to that plot. Once only one person still has to place a chip, the timer starts. When it runs out, the panel with the most chips is planted. The game names who breaks ties, and the host sets the timer. Five tries an island. Each player gets private clues and can share them.
 - **Race**: everyone has their own copy of the same island. First to grow all eight to MAX scores most.
 - Get everything to MAX and the tortoise gets up and walks. Run out of tries and the game shows you an order that works.
 - When all eight are planted, the island is held with a level on everything until everyone is ready.

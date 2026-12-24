@@ -19,7 +19,9 @@ for(const race of[0,1])for(const n of[1,2,4,8]){let len=0,big=0,won=0,tries=[],s
 
 /* Most chips wins, whoever holds them. No chips: the timer starts again. A moving chip keeps the clock running. */
 {const w=new World(),L=[...'abcde'].map(nm=>w.add({nm}));w.start();while(w.ph!=='play')w.step(1/60);const g=w.G[0],put=(p,v)=>p.i=readIn([v,g.tn,0,0,-1]),until=(f,m=60)=>{let t=0;while(!f()){w.step(1/60);t+=1/60;if(t>m)bad('stuck')}return t};
- for(let i=0;i<60*21;i++)w.step(1/60);if(g.o.length||g.gt<8)bad('planted with no chips');
+ for(let i=0;i<60*21;i++)w.step(1/60);if(g.o.length||w.need(g)!==4)bad('planted with no chips');
+ /* Two people left: no timer, however long it takes. One left: it starts, and does not wait for them. */
+ [4,4,2].forEach((v,i)=>put(L[i],v));for(let i=0;i<60*60;i++)w.step(1/60);if(g.o.length||g.gt!==w.vt||w.need(g)!==1)bad('timer started early');put(L[3],2);w.step(1/60);if(w.need(g))bad('timer did not start');put(L[3],-1);const wt=until(()=>g.st!=='pick');if(Math.abs(wt-w.vt)>.2||g.o[0]!==4)bad('last chip timer '+wt);w.again(g);g.tr=1;
  [4,4,2,2,2].forEach((v,i)=>put(L[i],v));until(()=>g.st!=='pick');if(g.o[0]!==2)bad('most chips');if(''+g.by[2]!==''+L.slice(2).map(p=>p.id))bad('by');
  until(()=>g.st==='pick');let t=0;while(g.st==='pick'){L.forEach((p,i)=>put(p,[0,1,3][(t*2|0)%3]));w.step(1/60);t+=1/60}if(t<w.vt-.1||t>w.vt+.1)bad('timer '+t);
  /* The finished island stays until everyone is ready, or the hold runs out. */
