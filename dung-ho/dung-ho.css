@@ -1,0 +1,13 @@
+:root{--display:'Bagel Fat One';--ink:#1f3a1a;--deep:#5b3217;--ice:#fcfdf2;--edge:#a5cf45;--red:#d94a12;--rededge:#8f2c06;--field:#e4f1c2;--back:#86c750}
+h1{font-size:clamp(64px,10vw,132px);line-height:.84}
+#menu p{text-shadow:0 2px 0 var(--ink)}
+input::placeholder{color:#56713a}
+#map{width:182px;height:114px;border:4px solid var(--ice);border-radius:10px;background:#b98550}
+#big small{color:#fff;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink)}
+#names div{color:#fff;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink),0 0 5px var(--ink)}
+#names .v{font:400 22px/1 var(--display),Rubik,sans-serif}
+#names .v.gold{color:#ffe14d;font-size:28px}
+#scores li{font-size:18px}
+#extra{text-align:center}
+body.kit #feed{top:202px}
+@media(max-width:760px),(max-aspect-ratio:1/1){h1{font-size:clamp(64px,22vw,150px)}#map{width:138px;height:86px}#scores li{font-size:16px!important}body.kit #feed{top:180px}.touch.inlobby #stick{bottom:350px}.touch.inlobby #dash{bottom:356px}}

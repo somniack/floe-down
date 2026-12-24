@@ -6,6 +6,7 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Crumb Cup](https://somniack.github.io/floe-down/crumb-cup/)**: toy car racing across household tables
 - **[Knit Wits](https://somniack.github.io/floe-down/knit-wits/)**: kittens fighting over a blanket with yarn
 - **[Odd Bot Out](https://somniack.github.io/floe-down/odd-bot-out/)**: find your friends hiding among forty dancing robots
+- **[Dung Ho!](https://somniack.github.io/floe-down/dung-ho/)**: two teams of beetles rolling balls home across a garden
 
 ## Floe Down
 
@@ -52,6 +53,19 @@ Three 80-second rounds for up to eight players on a dance floor of forty robots.
 
 The host's browser sends each guest only their own robot, so guests' browsers never hold the answer. The host's own tab has to know.
 
+## Dung Ho!
+
+Marigolds against Bluebells, up to four a side, three 100-second rounds in three different yards.
+
+- Steer with WASD, the arrow keys, a touch stick or a gamepad. Push a ball and it follows where you turn.
+- Balls grow as they roll. The number above a ball is what it scores in a burrow, for whichever team owns that burrow.
+- Space (or Ram) charges: flip a rival onto their back, or shoot a ball.
+- A big ball rolling fast flattens anyone in front of it.
+- Mud grows balls quickly, puddles wash them small, and red mushrooms bounce everything.
+- Late in each round a golden ball appears, worth double.
+
+The host can mix up the teams in the lobby. Uneven teams are evened out when a round starts.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -61,7 +75,8 @@ The host's browser sends each guest only their own robot, so guests' browsers ne
 | `crumb-cup/` | Crumb Cup: `tracks` (data), `world` (rules), `cars`, `props`, `table`, `main` |
 | `knit-wits/` | Knit Wits: `world` (rules and bots), `blanket` (blanket, yarn, room), `kittens`, `main` |
 | `odd-bot-out/` | Odd Bot Out: `world` (rules and bots), `robots`, `disco` (room and floor), `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away |
+| `dung-ho/` | Dung Ho!: `world` (rules, ball physics, yards, bots), `garden`, `beetles`, `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! |
 
 **Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker.
 
