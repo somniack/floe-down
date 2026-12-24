@@ -16,6 +16,7 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Boom Service](https://somniack.github.io/floe-down/boom-service/)**: bellhops with exploding cloches in a grand hotel
 - **[Brush Hour](https://somniack.github.io/floe-down/brush-hour/)**: animals with paint guns fight to cover a blank white town in their colour
 - **[Kung Food](https://somniack.github.io/floe-down/kung-food/)**: eight pieces of food, each with its own special move, brawl on a kitchen worktop
+- **[Goal Diggers](https://somniack.github.io/floe-down/goal-diggers/)**: garden football in two teams, where you can tunnel under the defence
 
 ## Floe Down
 
@@ -188,6 +189,17 @@ Five short rounds. Everyone has two lives, and the last one standing takes three
 - A bao bun heals you. Wasabi fills your heat.
 - Swap fighters any time in the lobby.
 
+## Goal Diggers
+
+Marigolds against Bluebells, up to four a side. Three pitches of 90 seconds each, and all the goals add up. Goals in the last 20 seconds of a pitch count double.
+
+- One joystick: WASD, the arrows, a left-button mouse drag or your left thumb. Run into the ball to take it.
+- Hold Space (or Kick) to wind up a shot. A quick tap near a team mate is a pass, and a full wind-up knocks people over. Without the ball, the same button is a sliding tackle.
+- Hold E (or Dig) to tunnel. You are faster underground and nobody can touch you, but the earth moves above you. Let go under a rival to throw them in the air, or under the ball to send it flying. The molehill you leave behind trips the ball.
+- The Lawn is plain, Sprinkler Park has a sprinkler that shoves the ball, and Gnome Ground has bouncy gnomes.
+- Pick-ups: a rocket boot, a pumpkin that makes you a giant, and a coffee that makes you quick.
+- Switch team in the lobby. Bots move across to keep the sides level.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -207,7 +219,8 @@ Five short rounds. Everyone has two lives, and the last one standing takes three
 | `boom-service/` | Boom Service: `grid` (floors, blasts, walking), `world` (rules, upgrades, bots), `hotel` (tiles, luggage, explosions), `bellhops`, `lift` (music), `main` |
 | `brush-hour/` | Brush Hour: `town` (maps, paint grid, shots, running), `world` (rules, bots), `ground` (buildings and wet paint), `painters`, `beat` (music), `main` |
 | `kung-food/` | Kung Food: `food` (fighters, worktops, movement), `world` (punches, specials, bots), `ink` (comic look, words, sparks), `kitchen`, `cast` (fighters and what they throw), `beat` (music), `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads. `node tools/check-conger.mjs` plays bot games of Conger Line. `node tools/check-boom.mjs` checks walking and rules and plays bot games of Boom Service. `node tools/check-brush.mjs` plays bot games of Brush Hour, and checks that a guest's copy of the paint matches the host's. `node tools/check-kung.mjs` plays bot games of Kung Food and shows how evenly the fighters are matched |
+| `goal-diggers/` | Goal Diggers: `burrow` (pitches, how the ball and players move), `world` (kicks, tackles, tunnels, bots), `garden`, `squad` (players, ball, dirt), `beat` (music), `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads. `node tools/check-conger.mjs` plays bot games of Conger Line. `node tools/check-boom.mjs` checks walking and rules and plays bot games of Boom Service. `node tools/check-brush.mjs` plays bot games of Brush Hour, and checks that a guest's copy of the paint matches the host's. `node tools/check-kung.mjs` plays bot games of Kung Food and shows how evenly the fighters are matched. `node tools/check-goal.mjs` plays bot matches of Goal Diggers |
 
 **Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker. Golf holes work the same way: edit `putter-space/courses.js` and run `check-putter`.
 
