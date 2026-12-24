@@ -14,6 +14,7 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Butte Heads](https://somniack.github.io/floe-down/butte-heads/)**: goats racing up a rock tower ahead of a flood
 - **[Conger Line](https://somniack.github.io/floe-down/conger-line/)**: eels leading conga lines round an undersea disco
 - **[Boom Service](https://somniack.github.io/floe-down/boom-service/)**: bellhops with exploding cloches in a grand hotel
+- **[Brush Hour](https://somniack.github.io/floe-down/brush-hour/)**: animals with paint guns fight to cover a blank white town in their colour
 
 ## Floe Down
 
@@ -152,6 +153,18 @@ One to eight bellhops leave exploding silver cloches round a hotel. Last one sta
 - Checkout starts with 32 seconds left. Trunks fall from the edges in until one bellhop is left.
 - The last one standing gets 3 points, and every knockout is worth 1.
 
+## Brush Hour
+
+Three blank white towns, 80 seconds each. Whoever covers the most ground scores that percentage, and the best total wins. Play as two teams or everyone for themselves (the host picks in the lobby).
+
+- Run with WASD or the arrows. Aim with the mouse and hold the button to shoot. Without a mouse, hold Space to shoot the way you face. On a phone, the left thumb runs and the right thumb aims and shoots. A gamepad uses both sticks.
+- You run faster and refill sooner on your own colour, and wade through anyone else's.
+- Three hits splat a rival, who bursts into your colour and is back in three seconds.
+- Painting fills your bucket. Throw it with E or right-click for one enormous splat.
+- Pick-ups: triple sprayer, fire hose and paint balloons.
+- Primer Park has a fountain that sprays the colour of whoever shot it last. Sweeper Square has two street sweepers that clean up paint and painters.
+- For the last 20 seconds nobody runs out of paint.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -169,7 +182,8 @@ One to eight bellhops leave exploding silver cloches round a hotel. Last one sta
 | `butte-heads/` | Butte Heads: `climb` (towers and goat movement), `world` (rules, flood, bots), `tower` (rock, ledges, water), `goats`, `main` |
 | `conger-line/` | Conger Line: `swim` (floors, swimming, trails), `world` (rules, bots), `club` (tiles, coral, clam), `eels`, `band` (music), `main` |
 | `boom-service/` | Boom Service: `grid` (floors, blasts, walking), `world` (rules, upgrades, bots), `hotel` (tiles, luggage, explosions), `bellhops`, `lift` (music), `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads. `node tools/check-conger.mjs` plays bot games of Conger Line. `node tools/check-boom.mjs` checks walking and rules and plays bot games of Boom Service |
+| `brush-hour/` | Brush Hour: `town` (maps, paint grid, shots, running), `world` (rules, bots), `ground` (buildings and wet paint), `painters`, `beat` (music), `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads. `node tools/check-conger.mjs` plays bot games of Conger Line. `node tools/check-boom.mjs` checks walking and rules and plays bot games of Boom Service. `node tools/check-brush.mjs` plays bot games of Brush Hour, and checks that a guest's copy of the paint matches the host's |
 
 **Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker. Golf holes work the same way: edit `putter-space/courses.js` and run `check-putter`.
 
