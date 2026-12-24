@@ -1,0 +1,12 @@
+:root{--display:'Bowlby One';--ink:#2b1215;--deep:#5e0f12;--ice:#fff6e2;--edge:#eab04a;--red:#1d7a78;--rededge:#0c4644;--field:#fbe3b6;--back:#cf2f27}
+h1{font-size:clamp(50px,7.6vw,100px);line-height:1.24;letter-spacing:-.02em}
+#menu{gap:clamp(10px,1.8vh,18px)}
+#menu p{text-shadow:0 2px 0 var(--deep)}
+input::placeholder{color:#7d5a44}
+#map{display:none}
+#big{top:22%;font-size:clamp(34px,7vw,86px)}
+#big small{color:#fff;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink)}
+#names div{color:#fff;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink),0 0 5px var(--ink)}
+body.kit #feed{top:74px}
+@media(max-width:760px),(max-aspect-ratio:1/1){h1{font-size:clamp(48px,15.5vw,120px)}body.kit #feed{top:104px}body.kit #big{top:30%}#feed div:nth-last-child(n+3){display:none}}
+.touch.playing #hint{bottom:14px}@media(max-aspect-ratio:1/1){.touch.playing #hint{right:140px;padding:0 0 0 14px;text-align:left;font-size:14px}.touch.playing.inlobby #hint{display:none}}@media(min-aspect-ratio:1/1){.touch.playing #hint{padding:0 170px;font-size:14px}}
