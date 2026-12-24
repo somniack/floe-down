@@ -17,6 +17,7 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Brush Hour](https://somniack.github.io/floe-down/brush-hour/)**: animals with paint guns fight to cover a blank white town in their colour
 - **[Kung Food](https://somniack.github.io/floe-down/kung-food/)**: eight pieces of food, each with its own special move, brawl on a kitchen worktop
 - **[Goal Diggers](https://somniack.github.io/floe-down/goal-diggers/)**: garden football in two teams, where you can tunnel under the defence
+- **[Pier Pressure](https://somniack.github.io/floe-down/pier-pressure/)**: pirate boats race treasure home to their own piers across a woodblock-print sea
 
 ## Floe Down
 
@@ -200,6 +201,16 @@ Marigolds against Bluebells, up to four a side. Three pitches of 90 seconds each
 - Pick-ups: a rocket boot, a pumpkin that makes you a giant, and a coffee that makes you quick.
 - Switch team in the lobby. Bots move across to keep the sides level.
 
+## Pier Pressure
+
+Three seas of 90 seconds each. Pick up floating chests and take them to your own pier. Most coins wins.
+
+- A bigger load is worth far more: one chest is 1 coin, two are 3, three are 6, and a full load of six is 21. It also makes you slower.
+- One joystick: WASD, the arrows, a left-button mouse drag or your left thumb. Space (or Fire) shoots from both sides of the boat, so sail alongside. E (or Full sail) is a burst of speed, and ramming someone with it hurts them.
+- A hit makes a boat drop a chest for anyone to grab. Three hits sink it, and sinking someone is worth 2 coins. Nobody can be hurt in their own harbour, and going home repairs the boat.
+- Calm Bay is open water, The Plughole has a whirlpool with treasure circling it, and in Kraken Deep the sea turns red where an arm is about to come up.
+- Golden chests turn up in the last 20 seconds and count as two.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -220,7 +231,8 @@ Marigolds against Bluebells, up to four a side. Three pitches of 90 seconds each
 | `brush-hour/` | Brush Hour: `town` (maps, paint grid, shots, running), `world` (rules, bots), `ground` (buildings and wet paint), `painters`, `beat` (music), `main` |
 | `kung-food/` | Kung Food: `food` (fighters, worktops, movement), `world` (punches, specials, bots), `ink` (comic look, words, sparks), `kitchen`, `cast` (fighters and what they throw), `beat` (music), `main` |
 | `goal-diggers/` | Goal Diggers: `burrow` (pitches, how the ball and players move), `world` (kicks, tackles, tunnels, bots), `garden`, `squad` (players, ball, dirt), `beat` (music), `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads. `node tools/check-conger.mjs` plays bot games of Conger Line. `node tools/check-boom.mjs` checks walking and rules and plays bot games of Boom Service. `node tools/check-brush.mjs` plays bot games of Brush Hour, and checks that a guest's copy of the paint matches the host's. `node tools/check-kung.mjs` plays bot games of Kung Food and shows how evenly the fighters are matched. `node tools/check-goal.mjs` plays bot matches of Goal Diggers |
+| `pier-pressure/` | Pier Pressure: `chart` (seas, waves, how boats sail), `world` (chests, guns, kraken, bots), `sea` (printed water, isles, piers), `fleet` (boats, chests, kraken), `beat` (music), `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads. `node tools/check-conger.mjs` plays bot games of Conger Line. `node tools/check-boom.mjs` checks walking and rules and plays bot games of Boom Service. `node tools/check-brush.mjs` plays bot games of Brush Hour, and checks that a guest's copy of the paint matches the host's. `node tools/check-kung.mjs` plays bot games of Kung Food and shows how evenly the fighters are matched. `node tools/check-goal.mjs` plays bot matches of Goal Diggers. `node tools/check-pier.mjs` plays bot games of Pier Pressure |
 
 **Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker. Golf holes work the same way: edit `putter-space/courses.js` and run `check-putter`.
 
