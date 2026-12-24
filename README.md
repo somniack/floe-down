@@ -21,7 +21,11 @@ A growing set of small multiplayer browser games that share one engine.
 
 ## On a TV, with phones as controllers
 
-Boom Service can run on a big screen while everyone plays from their phone. Open it on a computer, choose **Play on a TV** (or add `?tv` to the address), and put that screen on the TV. People scan the code, pick a name and play: one thumb steers, the other presses the button. The first person to join starts each round. More games to follow.
+Seven games can run on a big screen while everyone plays from their phone: Floe Down, Odd Bot Out, Putter Space, Coop d'État, Spice Invaders, Boom Service and Kung Food. Open one on a computer, choose **Play on a TV** (or add `?tv` to the address), and put that screen on the TV. People scan the code, pick a name and play: one thumb steers, the other presses the button. The first person to join starts each round.
+
+Hold the phone sideways for the most room. To change games without scanning again, keep the code: open the next game with `?tv#CODE`, and the phones follow.
+
+To try a game without a phone, see `tools/try-phones.js`.
 
 ## Floe Down
 

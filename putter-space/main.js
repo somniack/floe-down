@@ -5,6 +5,7 @@ import {Session} from '../shared/session.js';
 import {initInput,raw,isTouch} from '../shared/input.js';
 import {tone,hiss} from '../shared/audio.js';
 import {initShell,hooks,profile,say,big,hint,scores,lobby,hudKit} from '../shared/shell.js';
+import {initTv} from '../shared/tv.js';
 import {World,unpack,bodies,perch,trial,COURSES,HOLES,REST,FLY,IN,LOST,X2,Z2} from './world.js';
 import {setCourse,drawCourse,drawSprinkles,boing} from './space.js';
 import {COATS,drawHamsters,drawAim,clearAll} from './hamsters.js';
@@ -16,7 +17,13 @@ const game={id:'putterspace',inp,unpack,menuBots:4,soloBots:4,botNames:['Buzz Ni
 const S=new Session(game,profile('ps.coat'),hooks(()=>{clearAll();spot=''}));let spot='';
 initShell(S,{id:game.id,title:['Putter','Space'],tagline:'Bend it round the melon and into the black hole.',optKey:'ps.coat',opts:COATS,optLabel:'Hamster',touch:'Putt',
  onPick(key,i){const p=S.W.P.find(p=>p.id===S.meId);if(S.mode!=='menu'||!p)return;if(key==='co'){const o=S.W.P.find(q=>q!==p&&q.co===i);if(o)o.co=p.co}p[key]=i},onStart(){if(S.W.ph==='over')S.W.lobby();else S.W.start()}});
-initInput();const kit=hudKit(S,()=>S.W.next());
+initInput();
+/* The stick points, and the aim stays where it was left. Hold Putt for power, let go to shoot. */
+const tv=initTv(S,{name:'Putter Space',opts:COATS,optLabel:'Hamster',go(){const w=S.W;w.ph==='over'?w.lobby():w.start()},label:()=>({lobby:'Start game',end:S.W.hole>=HOLES?'See the winner':'Next hole',over:'Back to lobby'})[S.W.ph]||'',
+ put(p,k,dt){const w=S.W,i=p.i,o={n:i.n,a:i.a,p:0,sa:i.sa,sp:i.sp,k:w.ci+':'+w.hole+':'+p.on+':'+p.str,c:0,h:k.h},ready=p.st===REST&&w.ph!=='count'&&w.ph!=='end';if(o.k!==i.k)o.a=p.a;if(hypot(k.x,k.z)>.35)o.a=atan2(k.z,k.x);o.a=wrap(p.a+clamp(wrap(o.a-p.a),-1.5,1.5));
+  if(ready&&k.h&&(i.c||!i.h)){o.c=(i.c||0)+dt/1.15;const c=o.c%2;o.p=c<1?c:2-c}else if(ready&&k.on&&!k.h&&i.p>.03){o.sa=o.a;o.sp=i.p;o.n++}return o},
+ view(p){const w=S.W,on=w.ph==='play'||w.ph==='lobby';return{act:'Putt',ready:on&&p.st===REST,score:p.score,note:p.st===IN&&w.ph==='play'?p.str===1?'Hole in one!':'In! Wait for the others.':w.ph==='count'?'Fewest strokes wins.':on&&w.hole<2&&p.str<2?'Point with the stick. Hold Putt for power, let go to shoot.':'',stats:on?[['Strokes',p.str],...p.star?[['Stars',p.star]]:[]]:[]}}});
+const kit=hudKit(S,()=>S.W.next());
 
 /* ---------- aiming: point with the mouse or stick, or turn with the arrow keys; hold to charge ---------- */
 let mouse=null,charge=0,held=false,hum=0;const ray=new T.Raycaster(),flat=new T.Plane(new T.Vector3(0,0,1),0),hitAt=new T.Vector3(),ndc=new T.Vector2();
@@ -39,21 +46,21 @@ function fx(e,V){const[,k,a,b,c,d]=e,q=!S.playing,P=i=>V.P.find(p=>p.id===i),nm=
  else if(k==='b'){at(a,b,4,'#fffaf0',2,.1);boing(a,b);if(!q)tone(300+random()*80,170,.1,.08,'triangle')}
  else if(k==='l'){at(a,b,5,'#ffd97a',1.6,.1);if(!q)tone(170,110,.1,.09,'sine')}
  else if(k==='o'){at(a,b,14,'#ff7fa5',3,.14);if(!q)tone(300,1200,.25,.11,'sine')}
- else if(k==='f'){at(b,c,22,'#ff7a1f',4,.2);if(!q){hiss(1200,300,.4,.17,.8);say(nm(a)+' got toasted')}}
+ else if(k==='f'){S.buzz(a,350);at(b,c,22,'#ff7a1f',4,.2);if(!q){hiss(1200,300,.4,.17,.8);say(nm(a)+' got toasted')}}
  else if(k==='v'){if(!q&&me){tone(700,90,.6,.13,'sine');say('Lost in space: one extra stroke')}}
- else if(k==='i'){const h=COURSES[V.ci].hole;at(h[0],h[1],30,col(a),6,.2);at(h[0],h[1],16,'#ffd23f',4,.16);if(!q){[523,659,784,1047].forEach((f,i)=>tone(f,f,.16,me?.17:.06,'triangle',i*.07));if(me)shake=.45;say(b===1?'Hole in one for '+nm(a)+'!':`${nm(a)} is in, ${b} strokes`)}}
+ else if(k==='i'){S.buzz(a,150);const h=COURSES[V.ci].hole;at(h[0],h[1],30,col(a),6,.2);at(h[0],h[1],16,'#ffd23f',4,.16);if(!q){[523,659,784,1047].forEach((f,i)=>tone(f,f,.16,me?.17:.06,'triangle',i*.07));if(me)shake=.45;say(b===1?'Hole in one for '+nm(a)+'!':`${nm(a)} is in, ${b} strokes`)}}
  else if(k==='h'){if(!q)say('Hurry up! 25 seconds left')}
  else if(k==='t'){at(b,c,14,'#ffd23f',4,.14);if(!q&&me)[880,1175,1568].forEach((f,i)=>tone(f,f,.1,.13,'triangle',i*.05))}
- else if(k==='k'){at(c,d,12,'#fffaf0',4,.14);if(!q){tone(900,500,.07,.15,'square');if(me||b===S.meId){shake=max(shake,.4);say(nm(a)+' and '+nm(b)+' collided')}}}
+ else if(k==='k'){S.buzz(a,60);S.buzz(b,60);at(c,d,12,'#fffaf0',4,.14);if(!q){tone(900,500,.07,.15,'square');if(me||b===S.meId){shake=max(shake,.4);say(nm(a)+' and '+nm(b)+' collided')}}}
  else if(k==='g'){goAt=performance.now();if(!q)tone(880,880,.35,.18,'triangle')}
  else if(k==='w'&&!q)[523,659,784,1047].forEach((f,i)=>tone(f,f,.22,.15,'triangle',i*.1))}
 
 /* ---------- screens ---------- */
 const strokes=n=>n+(n===1?' stroke':' strokes');let tick=0;
 function hud(V){const g=S.playing,me=V.P.find(p=>p.id===S.meId),n=V.P.length,bots=V.P.filter(p=>p.bot).length,run=g&&(V.ph==='play'||V.ph==='count'),touch=isTouch(),now=performance.now(),s=ceil(V.pt),last=V.hole>=HOLES;
- scores(run?[...V.P].sort((a,b)=>b.score-a.score||a.id-b.id).map(p=>({co:p.co,nm:p.nm,val:p.score,dim:p.st===IN,me:p.id===S.meId})):[]);kit.badge(g&&V.ph==='play'?floor(s/60)+':'+String(s%60).padStart(2,'0'):'',`Hole ${V.hole} of ${HOLES}. ${strokes(me?.str||0)}`);
+ scores(run?[...V.P].sort((a,b)=>b.score-a.score||a.id-b.id).map(p=>({co:p.co,nm:p.nm,val:p.score,dim:p.st===IN,me:p.id===S.meId})):[]);kit.badge(g&&V.ph==='play'?floor(s/60)+':'+String(s%60).padStart(2,'0'):'',`Hole ${V.hole} of ${HOLES}`+(S.tv?'':`. ${strokes(me?.str||0)}`));
  let a='',b='';if(g){if(V.ph==='count'){a=COURSES[V.ci].nm;b=`Hole ${V.hole} of ${HOLES}. Fewest strokes wins. ${max(1,s)}`}else if(V.ph==='play'){if(me?.st===IN){a=me.str===1?'Hole in one!':'In!';b=strokes(me.str)}else if(now-goAt<800)a='Putt!';else if(s<=5&&s>0)a=String(s)}else if(V.ph==='over'){const w=[...V.P].sort((a,b)=>b.score-a.score)[0];a=w?w.nm:'';b=w?`is the top hamster with ${w.score} points`:''}}
- big(a,b);if(s!==tick){tick=s;if(run&&s<=(V.ph==='count'?3:5)&&s>0&&me?.st!==IN)tone(440,440,.1,.15,'triangle')}
+ tv.update(V.ph==='lobby'||V.ph==='over');big(a,b);if(s!==tick){tick=s;if(run&&s<=(V.ph==='count'?3:5)&&s>0&&me?.st!==IN)tone(440,440,.1,.15,'triangle')}
  $('dash').classList.toggle('idle',!me||me.st!==REST||V.ph==='count');lobby(S,{show:g&&(V.ph==='lobby'||V.ph==='over'),n,bots,ready:n>0,start:V.ph==='over'?'Back to lobby':'Start game',wait:'Practise your putting. The host starts the game.'});
  kit.results(COURSES[V.ci].nm,g&&V.ph==='end'?[...V.P].sort((a,b)=>a.place-b.place||b.got-a.got).map(p=>({co:p.co,nm:p.nm,me:p.id===S.meId,cells:[p.place<9?strokes(p.str):'Not in',p.star?p.star+(p.star===1?' star':' stars'):'','+'+p.got,p.score+' pts']})):null,last?'See the winner':'Next hole');
  hint(g&&me&&me.st===REST&&(V.ph==='play'&&V.hole===1||V.ph==='lobby'&&!isTouch()&&!me.str)?me.str<1?touch?'Drag to aim. Hold Putt for power, let go to shoot.':'Aim with the mouse or arrow keys. Hold click or Space for power, let go to shoot.':me.str<2?'Planets bend your shot. The black hole pulls you in when you get close.':me.str<3?'Stars are worth 2 points. Hit a friend to knock them off their planet.':'':'')}
@@ -64,7 +71,7 @@ function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=min
  fit();const V=view(),menu=!S.playing,port=portrait(),me=V.P.find(p=>p.id===S.meId);setCourse(V.ci);while(S.events.length)fx(S.events.shift(),V);shift=lerp(shift,menu?1:0,ease(4,dt));lob=lerp(lob,!menu&&(V.ph==='lobby'||V.ph==='over')?1:0,ease(4,dt));
  /* On a tall screen the course stands on end, so the whole hole still fits. */
  const as=vw/vh,want=menu?(port?46/(2*TAN):36/(2*TAN)):port?max(48,29/as)/(2*TAN):max(30,47/as)/(2*TAN);D=lerp(D||want,want,ease(3,dt));sway=lerp(sway,menu&&!calm?sin(T0*.12)*7:0,ease(2,dt));shake=max(0,shake-dt*1.8);const q=calm?0:shake*shake*1.4,cx=menu&&!port?-2:0;
- cam.up.set(port&&!menu?1:0,port&&!menu?0:1,0);cam.position.set(cx+sway+(random()-.5)*q,(random()-.5)*q,D);cam.lookAt(cx,0,0);cam.setViewOffset(vw,vh,port?0:-shift*vw*.13,port?shift*vh*.24-(1-shift)*vh*.03+lob*vh*.1:lob*vh*.07,vw,vh);cam.updateMatrixWorld();
+ cam.up.set(port&&!menu?1:0,port&&!menu?0:1,0);cam.position.set(cx+sway+(random()-.5)*q,(random()-.5)*q,D);cam.lookAt(cx,0,0);cam.setViewOffset(vw,vh,S.tv?-lob*vw*.13:port?0:-shift*vw*.13,port?shift*vh*.24-(1-shift)*vh*.03+lob*vh*.1:S.tv?0:lob*vh*.07,vw,vh);cam.updateMatrixWorld();
  if(!menu&&me){aiming(V,me,dt);me.h=inp.a;me.pow=inp.p}
  const aim=!menu&&me&&me.st===REST&&V.ph!=='end';let path=null;if(aim){path=[];trial(COURSES[V.ci],V.tt,me,inp.a,held?inp.p:.45,held?.35+.95*inp.p:.5,1/60,path)}drawAim(path,held?inp.p:0,T0);
  drawCourse(BB,V.stars,T0,dt,port&&!menu?-PI/2:0);drawSprinkles(T0);drawHamsters(V.P,dt,T0,{meId:S.meId,menu,still:V.ph==='end',port:port&&!menu});drawPuffs(dt);hud(V);R.render(scene,cam)}

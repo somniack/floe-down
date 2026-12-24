@@ -1,6 +1,6 @@
 /* The whole phone takes the player's colour (--k), with ink or white lettering (--t), whichever reads better. */
 :root{--k:#1b2230;--t:#fff;--a:#fff;--u:#1b2230;color-scheme:light}
-*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;min-width:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--k);color:var(--t);font:700 17px/1.35 Rubik,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 body{position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .2s}
 [hidden]{display:none!important}
@@ -18,25 +18,36 @@ input{width:100%;min-height:54px;border:0;border-radius:14px;padding:8px 16px;ba
 form>button{background:var(--t);color:var(--u);font-size:21px;font-weight:800;min-height:58px}
 #cols{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
 #cols button{background:var(--c);padding:0;min-height:44px;border-radius:12px;box-shadow:inset 0 0 0 2px #ffffff80}
-#opts{display:flex;gap:8px}#opts button{flex:1;padding:4px}
+#opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#opts button{padding:4px;font-size:15px}
 #cols [aria-pressed=true],#opts [aria-pressed=true]{outline:4px solid var(--t);outline-offset:2px}
-#pad{height:100%;display:grid;grid-template:auto 1fr/1.15fr 1fr;touch-action:none}
-header{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;min-height:112px;align-content:start;padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 4px calc(16px + env(safe-area-inset-left))}
+/* Nothing on the controller may scroll or zoom, however many thumbs are on it. */
+#pad,#pad *{touch-action:none}
+#pad{height:100%;display:grid;grid-template:"h h" auto "i i" auto "m a" 1fr/1.15fr 1fr}
+header{grid-area:h;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;align-content:start;padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 4px calc(16px + env(safe-area-inset-left))}
 #me b{display:block;font-size:22px;font-weight:800;line-height:1.1}#me span{font-size:15px}
 #room{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
 #room button{padding:6px 14px}#bots{display:flex;align-items:center;gap:6px;font-size:15px}#bots button{min-width:48px;font-size:22px;padding:0}
 #go{background:var(--t);color:var(--u);font-weight:800;font-size:19px}
-#note{grid-column:1/-1;font-size:16px}#note:empty{display:none}
-#stats{grid-column:1/-1;display:flex;gap:6px 14px;flex-wrap:wrap;font-size:15px}
-#move,#act{position:relative;touch-action:none;margin-bottom:env(safe-area-inset-bottom)}
+/* What is happening and what you carry. It has a fixed height, so the controls never move. */
+footer{grid-area:i;display:grid;align-content:start;gap:4px;min-height:52px;padding:0 calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));pointer-events:none}
+#note{font-size:16px}#note:empty{display:none}
+#stats{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:15px}
+#move{grid-area:m}#act{grid-area:a}#move,#act{position:relative;margin-bottom:env(safe-area-inset-bottom)}
 #base{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:50%;background:color-mix(in srgb,var(--t) 16%,transparent);pointer-events:none}
 #base i{position:absolute;inset:39px;border-radius:50%;background:var(--t)}
 #act span{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(168px,80%,60vh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--t);color:var(--u);font-weight:800;font-size:27px;box-shadow:0 10px 0 color-mix(in srgb,var(--t) 45%,#000);pointer-events:none}
 #act.down span{transform:translateY(8px);box-shadow:0 2px 0 color-mix(in srgb,var(--t) 45%,#000)}
 #act.wait span{opacity:.45}
-@media(orientation:portrait){header{min-height:calc(178px + env(safe-area-inset-top))}#base,#act span{top:58%}}
+#act2{position:absolute;right:12px;top:0;min-width:112px;height:76px;padding:0 14px;border-radius:38px;display:grid;place-items:center;text-align:center;line-height:1.1;font-size:18px;font-weight:800;background:color-mix(in srgb,var(--t) 26%,transparent)}
+#act2.down{transform:scale(.94)}#act2.wait{opacity:.45}#act2.hot{background:var(--t);color:var(--u)}
+@media(max-height:480px){#act:has(#act2:not([hidden])) span{left:42%}}
+/* Upright, the words go underneath. A thumb that starts on the browser's own bar and slides up opens the tab view,
+   and a page cannot stop that, so keep the controls well above it. */
+@media(orientation:portrait){#pad{grid-template:"h h" auto "m a" 1fr "i i" auto/1.15fr 1fr}header{min-height:calc(172px + env(safe-area-inset-top))}footer{min-height:calc(128px + env(safe-area-inset-bottom));align-content:center;text-align:center}#stats{justify-content:center}#move,#act{margin-bottom:0}}
 .hit #pad{animation:hit .35s}
 @keyframes hit{from{background:var(--t)}}
 #msg{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));padding:12px 16px;border-radius:14px;background:#1b2230;color:#fff;text-align:center;font-size:16px}
-@media(max-height:480px){header{min-height:84px;padding-top:calc(6px + env(safe-area-inset-top))}main{align-content:start}#sf{width:min(700px,100%);grid-template-columns:1fr 1fr}#sf fieldset,#sf label{align-self:start}h1{font-size:24px}}
+@media(max-height:480px){header{min-height:62px;padding-top:calc(6px + env(safe-area-inset-top))}main{align-content:start}#sf{width:min(700px,100%);grid-template-columns:1fr 1fr}#sf fieldset,#sf label{align-self:start}h1{font-size:24px}}
+/* Sideways on a phone there is little height, so the words go between the two controls. */
+@media(max-height:480px) and (orientation:landscape){#pad{grid-template:"h h" auto "m a" 1fr/1fr 1fr}footer{grid-area:2/1/3/3;justify-self:center;align-self:center;width:22%;min-height:0;padding:0;text-align:center}#note{font-size:14px}#stats{justify-content:center;gap:2px 10px}#act span{width:min(168px,80%,54vh)}#act:has(#act2:not([hidden])) span{left:46%}}
 @media(prefers-reduced-motion:reduce){.hit #pad{animation:none}body{transition:none}}

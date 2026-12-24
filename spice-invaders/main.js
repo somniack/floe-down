@@ -5,6 +5,7 @@ import {Session} from '../shared/session.js';
 import {initInput,raw,isTouch} from '../shared/input.js';
 import {tone,hiss} from '../shared/audio.js';
 import {initShell,hooks,profile,say,big,hint,scores,lobby,hudKit,el} from '../shared/shell.js';
+import {initTv} from '../shared/tv.js';
 import {World,unpack,drive,trigger,fly,touches,HEAT,LEVELS,CRATE,GUNS,HEARTS,TOP,BOT} from './world.js';
 import {drawSky,drawShots,drawSeeds,drawCrates,drawPows,pow,clearInk,SAUCE} from './ink.js';
 import {drawFoes,flash,clearFoes} from './foes.js';
@@ -18,7 +19,11 @@ let shots=[],arms=new Map(),seeds=new Map(),bossId=0;
 const S=new Session(game,profile('si.ship'),hooks(()=>{clearShips();clearFoes();clearInk();shots=[];arms.clear();seeds.clear()}));
 initShell(S,{id:game.id,title:['Spice','Invaders'],tagline:'Stack your sauces. Beat the heat.',optKey:'si.ship',opts:SHIPS,optLabel:'Ship',touch:'Fire',
  onPick(key,i){const p=S.W.P.find(p=>p.id===S.meId);if(S.mode!=='menu'||!p)return;if(key==='co'){const o=S.W.P.find(q=>q!==p&&q.co===i);if(o)o.co=p.co}p[key]=i},onStart(){S.W.start()}});
-initInput();const kit=hudKit(S,()=>S.W.next()),heat=el('button',{}),guns=el('div',{id:'guns',hidden:true}),bar=el('div',{id:'boss',hidden:true},'',el('i'));$('extra').append(heat);$('hud').append(guns,bar);
+initInput();
+const tv=initTv(S,{name:'Spice Invaders',opts:SHIPS,optLabel:'Ship',go(){const w=S.W;if(w.ph==='lobby')w.start();else if(w.ph==='end')w.lobby()},label:()=>({lobby:'Start game',end:'Play again'})[S.W.ph]||'',put:(p,k)=>({x:k.x,z:k.z,f:k.h||k.n?1:0,n:0}),
+ view(p){const w=S.W;return{act:'Fire',ready:!p.down&&w.ph!=='end',score:p.score,note:p.down?'You’re down! Wait for a friend to fly over.':w.ph==='lobby'?'Warm up. Hold Fire to shoot.':w.ph==='intro'?'Everyone is on the same side. Grab the crates.':'',
+  stats:w.ph==='lobby'||w.ph==='end'?[]:[['Hearts',p.hp],...p.am.flatMap((v,i)=>v>0?[[CRATE[i+1]+(p.rk[i]>1?' ×'+p.rk[i]:''),v]]:[])]}}});
+const kit=hudKit(S,()=>S.W.next()),heat=el('button',{}),guns=el('div',{id:'guns',hidden:true}),bar=el('div',{id:'boss',hidden:true},'',el('i'));$('extra').append(heat);$('hud').append(guns,bar);
 heat.onclick=()=>{heat.blur();if(S.isHost)S.W.from=S.W.from>=5?1:S.W.from+2};
 function readInput(){const k=raw(),x=k.kx||k.x,z=k.kz||k.z,m=max(1,hypot(x,z));inp.x=Math.round(x/m*100)/100;inp.z=Math.round(z/m*100)/100;inp.f=k.b?1:0}
 /* What to draw this frame. Guests fly their own ship ahead of the host. */
@@ -36,10 +41,10 @@ const pew=k=>[()=>tone(760,380,.05,.035,'square'),()=>hiss(2400,900,.07,.05,1),(
 let shake=0,popAt=0,powAt=0;
 function died(k,x,z){const now=performance.now(),q=!S.playing;if(k>1&&k<5&&now-powAt>260){powAt=now;pow(x,z,undefined,.62)}if(!q&&now-popAt>40){popAt=now;hiss(k?700:1300,160,k?.2:.09,k?.13:.07,.8);if(k>1)tone(170,60,.16,.13,'triangle')}}
 function fx(e,V){const[,k,a,b,c,d,f]=e,q=!S.playing,P=i=>V.P.find(p=>p.id===i),nm=i=>P(i)?.nm||'Someone',me=a===S.meId;
- if(k==='h'){pow(b,c,4,.7);if(!q){if(me){shake=max(shake,.65);tone(330,90,.3,.24,'sawtooth')}else tone(300,140,.15,.06,'sawtooth')}}
- else if(k==='d'){puff(b,-c,.5,20,'#fff',6,.2,1);if(!q){say(me?'You are down! A friend can rescue you':nm(a)+' is down');[440,330,220].forEach((F,i)=>tone(F,F*.9,.14,me?.2:.09,'square',i*.1))}}
- else if(k==='r'){puff(c,-d,.5,18,'#5fe0ff',5,.18,1);if(!q){say(`${nm(b)} rescued ${nm(a)}`);[523,784,1047].forEach((F,i)=>tone(F,F,.1,.13,'triangle',i*.06))}}
- else if(k==='p'){puff(d,-f,.5,10,SAUCE[b]||'#fff',4,.16,1);if(!q&&me){[660,880,1175].forEach((F,i)=>tone(F,F,.08,.13,'triangle',i*.045));say(c>1?`${CRATE[b]} rank ${c}`:CRATE[b])}}
+ if(k==='h'){S.buzz(a,220);pow(b,c,4,.7);if(!q){if(me){shake=max(shake,.65);tone(330,90,.3,.24,'sawtooth')}else tone(300,140,.15,.06,'sawtooth')}}
+ else if(k==='d'){S.buzz(a,350);puff(b,-c,.5,20,'#fff',6,.2,1);if(!q){say(me?'You are down! A friend can rescue you':nm(a)+' is down');[440,330,220].forEach((F,i)=>tone(F,F*.9,.14,me?.2:.09,'square',i*.1))}}
+ else if(k==='r'){S.buzz(a,120);S.buzz(b,90);puff(c,-d,.5,18,'#5fe0ff',5,.18,1);if(!q){say(`${nm(b)} rescued ${nm(a)}`);[523,784,1047].forEach((F,i)=>tone(F,F,.1,.13,'triangle',i*.06))}}
+ else if(k==='p'){S.buzz(a,40);puff(d,-f,.5,10,SAUCE[b]||'#fff',4,.16,1);if(!q&&me){[660,880,1175].forEach((F,i)=>tone(F,F,.08,.13,'triangle',i*.045));say(c>1?`${CRATE[b]} rank ${c}`:CRATE[b])}}
  else if(k==='s'){puff(b,-c,.5,14,'#c3cfdc',5,.16,1);if(!q)tone(1300,1200,.45,.14,'triangle')}
  else if(k==='b'){puff(a,-b,.5,14,'#ff6a00',7,.26,1)}
  else if(k==='B'){if(!q){[196,185,196,185].forEach((F,i)=>tone(F,F,.2,.2,'sawtooth',i*.24));say(HEAT[a-1].boss+' is here')}}
@@ -52,7 +57,7 @@ function fx(e,V){const[,k,a,b,c,d,f]=e,q=!S.playing,P=i=>V.P.find(p=>p.id===i),n
 let gk='',counted=0;const pts=n=>n.toLocaleString('en');
 function hud(V){const g=S.playing,me=V.P.find(p=>p.id===S.meId),n=V.P.length,bots=V.P.filter(p=>p.bot).length,run=g&&['intro','play','clear'].includes(V.ph),touch=isTouch(),H=HEAT[V.lv-1];
  scores(run?[...V.P].sort((a,b)=>b.score-a.score||a.id-b.id).map(p=>({co:p.co,nm:p.nm,val:pts(p.score),dim:!!p.down,me:p.id===S.meId})):[]);kit.badge(run?H.nm:'',portrait()?`Level ${V.lv}, ammo ×${H.ammo}`:`Level ${V.lv} of ${LEVELS}. Crates hold ×${H.ammo} ammo`);
- let a='',b='';if(g){if(V.ph==='intro'){a=H.nm+'!';b=V.lv>1?`Hotter enemies. Crates now hold ×${H.ammo} ammo.`:'Shoot down everything. Grab the crates.'}else if(V.ph==='clear'){a='Level beaten!';b='Everyone back in the air.'}}big(a,b);
+ tv.update(V.ph==='lobby');let a='',b='';if(g){if(V.ph==='intro'){a=H.nm+'!';b=V.lv>1?`Hotter enemies. Crates now hold ×${H.ammo} ammo.`:'Shoot down everything. Grab the crates.'}else if(V.ph==='clear'){a='Level beaten!';b='Everyone back in the air.'}}big(a,b);
  bar.hidden=!(run&&V.boss>0);if(!bar.hidden){bar.firstChild.textContent=H.boss;bar.style.setProperty('--v',V.boss.toFixed(3))}
  guns.hidden=!run||!me;if(!guns.hidden){const k=[me.hp,me.down?1:0,me.am,me.rk].join();if(k!==gk){gk=k;const chip=(cls,top,low,c,t)=>{const d=el('div',{className:cls},el('b',{textContent:top}),low);if(c)d.style.setProperty('--k',c);if(t)d.style.setProperty('--t',t);return d};
    guns.replaceChildren(chip('hp'+(me.hp===1?' low':''),me.down?'Down':'♥'.repeat(me.hp),me.down?'Wait for a friend':'Hearts'),...me.am.flatMap((v,i)=>v>0?[chip('g',String(v),(portrait()?CRATE[i+1].split(' ')[0]:CRATE[i+1])+(me.rk[i]>1?' ×'+me.rk[i]:''),SAUCE[i+1],i===2?'#fff':'')]:[]))}}
@@ -68,7 +73,7 @@ function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=min
  const V=view(dt);while(S.events.length)fx(S.events.shift(),V);fit();const menu=!S.playing,port=portrait()&&vw<vh,as=vw/vh,me=menu?null:V.P.find(p=>p.id===S.meId);shift=lerp(shift,menu?1:0,ease(4,dt));lob=lerp(lob,!menu&&V.ph==='lobby'?1:0,ease(4,dt));
  /* Tall screens fill the width and slide a little with you. The controls get the space underneath. */
  const want=(menu?port?40:27:port?max(23,21.5/as):max(vh<480?29:26,25.5/as))/(2*TAN);D=lerp(D||want,want,ease(3,dt));look=lerp(look,port&&me?clamp(me.x*.22,-2.4,2.4):0,ease(5,dt));const half=D*TAN,cy=menu?0:port?-BOT-1+half*.36:vh<480?-2.9:-1;shake=max(0,shake-dt*1.9);const q=calm?0:shake*shake*1.5;
- cam.up.set(0,1,0);cam.position.set(look+(random()-.5)*q,cy+(random()-.5)*q,D);cam.lookAt(look,cy,0);cam.setViewOffset(vw,vh,port?0:-shift*vw*.17,(port?shift*vh*.24:0)+lob*vh*(port?.1:.11),vw,vh);cam.updateMatrixWorld();
+ cam.up.set(0,1,0);cam.position.set(look+(random()-.5)*q,cy+(random()-.5)*q,D);cam.lookAt(look,cy,0);cam.setViewOffset(vw,vh,S.tv?-lob*vw*.13:port?0:-shift*vw*.17,(port?shift*vh*.24:0)+(S.tv?0:lob*vh*(port?.1:.11)),vw,vh);cam.updateMatrixWorld();
  spray(V,dt);drawSky(V.lv,dt);drawFoes(V.L,V.lv,dt,T0,died);drawShips(V.P,dt,T0,{meId:S.meId,menu,lob:V.ph==='lobby'});drawShots(shots,S.meId);drawSeeds(V.B,V.now);drawCrates(V.D,T0);drawPows(dt);drawPuffs(dt);hud(V);R.render(scene,cam)}
 /* The comic lettering is painted into textures, so wait for the font. */
 document.fonts?.load('110px Bangers').catch(()=>{});
