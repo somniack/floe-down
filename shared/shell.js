@@ -43,4 +43,5 @@ export function initShell(S,cfg){const me=S.me;$('menu').querySelector('h1').app
 const mode=g=>{$('menu').hidden=g;$('leave').hidden=!g;document.body.classList.toggle('playing',g);resetHud()};
 /* Session hooks every game wants; reset clears the game's own models. */
 export const hooks=reset=>({busy,say,reset(){resetHud();reset()},enter(){mode(true);busy('',1);document.activeElement?.blur()},menu(m){history.replaceState(null,'',location.pathname+location.search);mode(false);busy(m,1)}});
-export const profile=optKey=>({nm:store.get('nm')||'',co:Math.min(7,Math.max(0,(store.get('co')??Math.floor(Math.random()*8))|0)),ha:Math.min(3,Math.max(0,store.get(optKey)|0)),k:Math.random().toString(36).slice(2,9)});
+/* n: how many options the game's picker has. */
+export const profile=(optKey,n=4)=>({nm:store.get('nm')||'',co:Math.min(7,Math.max(0,(store.get('co')??Math.floor(Math.random()*8))|0)),ha:Math.min(n-1,Math.max(0,store.get(optKey)|0)),k:Math.random().toString(36).slice(2,9)});

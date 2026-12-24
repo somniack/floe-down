@@ -10,7 +10,7 @@ export class Session{
   addEventListener('pagehide',()=>this.link?.close())}
  get isHost(){return this.mode==='host'||this.mode==='solo'}
  get playing(){return this.mode!=='menu'}
- addBots(n){for(let j=0;j<n;j++){const nm=this.game.botNames.find(b=>!this.W.P.some(p=>p.nm===b));this.W.add({nm,co:Math.floor(Math.random()*8),ha:Math.floor(Math.random()*4),bot:1})}}
+ addBots(n){for(let j=0;j<n;j++){const nm=this.game.botNames.find(b=>!this.W.P.some(p=>p.nm===b));this.W.add({nm,co:Math.floor(Math.random()*8),ha:Math.floor(Math.random()*this.W.kinds),bot:1})}}
  dropBot(){const b=this.W.P.findLast(p=>p.bot);if(b)this.W.remove(b.id);return!!b}
  fresh(bots){this.W=this.game.makeWorld(this.mode);this.pids.clear();const inp=this.game.inp,p=this.W.add({...this.me,nm:this.me.nm||(this.mode==='host'?'Host':'You')});p.i=inp;p.n=inp.n;this.meId=p.id;this.addBots(bots);
   this.simAt=performance.now();this.acc=0;this.lastEv=0;this.events.length=0;this.pred=null;this.hooks.reset()}

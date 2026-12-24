@@ -15,6 +15,7 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Conger Line](https://somniack.github.io/floe-down/conger-line/)**: eels leading conga lines round an undersea disco
 - **[Boom Service](https://somniack.github.io/floe-down/boom-service/)**: bellhops with exploding cloches in a grand hotel
 - **[Brush Hour](https://somniack.github.io/floe-down/brush-hour/)**: animals with paint guns fight to cover a blank white town in their colour
+- **[Kung Food](https://somniack.github.io/floe-down/kung-food/)**: eight pieces of food, each with its own special move, brawl on a kitchen worktop
 
 ## Floe Down
 
@@ -165,6 +166,28 @@ Three blank white towns, 80 seconds each. Whoever covers the most ground scores 
 - Primer Park has a fountain that sprays the colour of whoever shot it last. Sweeper Square has two street sweepers that clean up paint and painters.
 - For the last 20 seconds nobody runs out of paint.
 
+## Kung Food
+
+Five short rounds. Everyone has two lives, and the last one standing takes three points. Each knockout is worth one more. Play everyone for themselves or as two teams.
+
+- One joystick: WASD, the arrows, a left-button mouse drag or your left thumb. Hold Space (or Punch) to fight: two jabs, then a big hit that sends people flying. E (or the round yellow button) is your special move.
+- Fighting fills your heat. At full heat your next special is enormous.
+
+| Fighter | Special move |
+|---|---|
+| Egg | Egg Roll: curl up and bowl people over |
+| Chilli | Fire Breath: burns anyone in front |
+| Onion | Tear Gas: a cloud that slows and stings |
+| Durian | Spike Burst: spikes all round, and half damage for a moment |
+| Tofu | Belly Flop: leap on the nearest rival and stun them |
+| Ramen | Noodle Whip: lasso a rival and drag them in |
+| Popcorn | Pop Off: a spray of hot popcorn |
+| Lolly | Cold Snap: freezes the first person it hits |
+
+- The Chopping Board has a cleaver, the Lazy Susan turns under your feet, and The Hob lights its rings. For the last 40 seconds fire closes in from the edge.
+- A bao bun heals you. Wasabi fills your heat.
+- Swap fighters any time in the lobby.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -183,7 +206,8 @@ Three blank white towns, 80 seconds each. Whoever covers the most ground scores 
 | `conger-line/` | Conger Line: `swim` (floors, swimming, trails), `world` (rules, bots), `club` (tiles, coral, clam), `eels`, `band` (music), `main` |
 | `boom-service/` | Boom Service: `grid` (floors, blasts, walking), `world` (rules, upgrades, bots), `hotel` (tiles, luggage, explosions), `bellhops`, `lift` (music), `main` |
 | `brush-hour/` | Brush Hour: `town` (maps, paint grid, shots, running), `world` (rules, bots), `ground` (buildings and wet paint), `painters`, `beat` (music), `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads. `node tools/check-conger.mjs` plays bot games of Conger Line. `node tools/check-boom.mjs` checks walking and rules and plays bot games of Boom Service. `node tools/check-brush.mjs` plays bot games of Brush Hour, and checks that a guest's copy of the paint matches the host's |
+| `kung-food/` | Kung Food: `food` (fighters, worktops, movement), `world` (punches, specials, bots), `ink` (comic look, words, sparks), `kitchen`, `cast` (fighters and what they throw), `beat` (music), `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads. `node tools/check-conger.mjs` plays bot games of Conger Line. `node tools/check-boom.mjs` checks walking and rules and plays bot games of Boom Service. `node tools/check-brush.mjs` plays bot games of Brush Hour, and checks that a guest's copy of the paint matches the host's. `node tools/check-kung.mjs` plays bot games of Kung Food and shows how evenly the fighters are matched |
 
 **Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker. Golf holes work the same way: edit `putter-space/courses.js` and run `check-putter`.
 
