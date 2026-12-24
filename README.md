@@ -134,7 +134,7 @@ One to eight goats climb up and around a rock tower while a flood rises below th
 
 One to eight eels collect sea creatures into a conga line and cash them in at a disco clam. Three dance floors, 90 seconds each.
 
-- Steer with the arrow keys or WASD. Eels never stop swimming. Space dashes.
+- Steer with the arrow keys or WASD, or hold the mouse button and drag to use a joystick. On a phone, push the left stick. Let go to stop. Space, right-click or the Dash button dashes.
 - Swim into creatures and they join your line. A golden seahorse counts as three.
 - Swim to the glowing clam to cash in. Long lines pay far more: 5 dancers are worth 9 points, 10 are worth 26 and 20 are worth 86. The clam moves every 18 seconds.
 - Hit someone else's line and you lose your own. Dash through it and you cut it, and the loose dancers are anyone's.

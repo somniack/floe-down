@@ -8,6 +8,7 @@ input::placeholder{color:#6a5a9a}
 #names div{color:#fff;text-shadow:0 0 3px #0a0f2e,0 0 3px #0a0f2e,0 0 6px #0a0f2e}
 #names .v{font:400 24px/1 var(--display);color:#fff2b8}
 #stick{background:#ffffff2e}
+.mousestick.playing #stick{display:block;pointer-events:none}
 #map{width:150px;height:150px;filter:none}
 body.kit #feed{top:236px}
 #arrow{position:absolute;left:0;top:0;width:0;height:0}

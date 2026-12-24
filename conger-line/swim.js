@@ -8,15 +8,15 @@ export const FLOORS=[
  {nm:'The Reef Room',rocks:ring(5,12.5,1.5,.3),jets:[],holes:[],spots:[[0,0],[17,5],[-15,10],[3,-18],[-14,-11]]},
  {nm:'Kelp Club',rocks:[...ring(4,7,1.2,.785),...ring(6,18,1.5)],jets:ring(3,12.5,3,.52).map(([x,z,r])=>[x,z,r,atan2(z,-x)]),holes:[],spots:[[0,0],[12,-13.5],[-12.5,13],[13,13],[-13,-13]]},
  {nm:'The Abyss',rocks:[...ring(3,9,1.7,0),...ring(3,18,1.3,PI/2)],jets:[],holes:[[14.5,-10,1.7],[-14.5,10,1.7]],spots:[[0,0],[13,14],[-13,-14],[-3,19.5],[3,-19.5]]}];
-/* One eel, one tick. i:{x,z,n}. Eels never stop: with no input they swim straight on. */
+/* One eel, one tick. i:{x,z,n}. i works like a joystick: the eel turns to point where it points, swims faster the further it is pushed, and glides to a stop when it is let go. */
 export function swim(p,i,dt,F){let did='';p.cd=max(0,p.cd-dt);p.stun=max(0,p.stun-dt);p.warp=max(0,(p.warp||0)-dt);
  if(i.n!==p.n){const ok=p.n>=0&&!p.cd&&!p.stun;p.n=i.n;if(ok){p.dash=DASH;p.cd=DASH_CD;p.kick=1;did='dash'}}
- const m=hypot(i.x,i.z);if(p.stun){p.sp=(p.sp??SPEED)*exp(-3.5*dt);p.dash=0}
- else{if(m>.2){const d=wrap(atan2(i.x,i.z)-p.h),t=(p.dash>0?3.2:6.4)*dt;p.h+=clamp(d,-t,t)}p.sp=p.dash>0?DASH_V:(p.sp??SPEED)+(SPEED-(p.sp??SPEED))*(1-exp(-6*dt));p.dash=max(0,p.dash-dt)}
- p.vx=sin(p.h)*p.sp;p.vz=cos(p.h)*p.sp;for(const[x,z,r,a]of F.jets)if(hypot(p.x-x,p.z-z)<r){p.vx+=sin(a)*5.5;p.vz+=cos(a)*5.5}
+ const m=hypot(i.x,i.z);let go=1;if(p.stun){p.sp=(p.sp??0)*exp(-3.5*dt);p.dash=0}
+ else{if(m>.2){const d=wrap(atan2(i.x,i.z)-p.h),t=(p.dash>0?5:20)*dt;p.h+=clamp(d,-t,t);/* Ease off while facing the wrong way, so turns stay tight. */if(!p.dash)go=.25+.75*max(0,cos(d))}p.sp=p.dash>0?DASH_V:(p.sp??0)+((m>.2?SPEED*min(1,m*1.1):0)-(p.sp??0))*(1-exp(-9*dt));p.dash=max(0,p.dash-dt)}
+ p.vx=sin(p.h)*p.sp*go;p.vz=cos(p.h)*p.sp*go;for(const[x,z,r,a]of F.jets)if(hypot(p.x-x,p.z-z)<r){p.vx+=sin(a)*5.5;p.vz+=cos(a)*5.5}
  p.x+=p.vx*dt;p.z+=p.vz*dt;
- /* Walls and rocks turn you along them. */
- const slide=(nx,nz)=>{const s=sin(p.h)*nx+cos(p.h)*nz;if(s<0){const tx=sin(p.h)-nx*s*1.25,tz=cos(p.h)-nz*s*1.25;p.h=abs(tx)+abs(tz)>.05?atan2(tx,tz):p.h+1}};
+ /* Walls and rocks turn a dashing or drifting eel along them. A steered one keeps facing where it is pointed and slides. */
+ const slide=(nx,nz)=>{if(m>.2&&!p.dash&&!p.stun)return;const s=sin(p.h)*nx+cos(p.h)*nz;if(s<0){const tx=sin(p.h)-nx*s*1.25,tz=cos(p.h)-nz*s*1.25;p.h=abs(tx)+abs(tz)>.05?atan2(tx,tz):p.h+1}};
  const d=hypot(p.x,p.z);if(d>RIM-.6){const nx=-p.x/d,nz=-p.z/d;p.x=-nx*(RIM-.6);p.z=-nz*(RIM-.6);slide(nx,nz)}
  for(const[x,z,r]of F.rocks){const dx=p.x-x,dz=p.z-z,q=hypot(dx,dz)||1e-3;if(q<r+.55){p.x=x+dx/q*(r+.55);p.z=z+dz/q*(r+.55);slide(dx/q,dz/q)}}
  if(!p.warp)F.holes.forEach(([x,z,r],k)=>{if(!p.warp&&hypot(p.x-x,p.z-z)<r*.6){const o=F.holes[k^1];p.x=o[0]+sin(p.h)*.3;p.z=o[1]+cos(p.h)*.3;p.warp=1.1;p.kick=1;did='warp'}});
