@@ -13,6 +13,7 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Sprout of Order](https://somniack.github.io/floe-down/sprout-of-order/)**: an ordering puzzle growing on a sleeping tortoise
 - **[Butte Heads](https://somniack.github.io/floe-down/butte-heads/)**: goats racing up a rock tower ahead of a flood
 - **[Conger Line](https://somniack.github.io/floe-down/conger-line/)**: eels leading conga lines round an undersea disco
+- **[Boom Service](https://somniack.github.io/floe-down/boom-service/)**: bellhops with exploding cloches in a grand hotel
 
 ## Floe Down
 
@@ -140,6 +141,17 @@ One to eight eels collect sea creatures into a conga line and cash them in at a 
 - Hit someone else's line and you lose your own. Dash through it and you cut it, and the loose dancers are anyone's.
 - Everything pays double in the last 20 seconds of each song.
 
+## Boom Service
+
+One to eight bellhops leave exploding silver cloches round a hotel. Last one standing wins the floor. Four floors a game: a lobby, a kitchen with conveyor belts, a spa where cloches slide, and a penthouse full of upgrades.
+
+- Walk with the arrow keys or WASD, or hold the mouse button and drag. Space or right-click leaves a cloche. On a phone, use the left stick and the Serve button.
+- Blasts run along the rows and columns. Red tiles are about to be hit. Pillars block blasts, and one cloche can set off another.
+- Luggage hides upgrades: more cloches, bigger blasts, skates, kicking boots and a pillow that takes one hit.
+- Knocked out? Push a trolley round the edge and throw cloches in. Hit someone before checkout and you are back in.
+- Checkout starts with 32 seconds left. Trunks fall from the edges in until one bellhop is left.
+- The last one standing gets 3 points, and every knockout is worth 1.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -156,7 +168,8 @@ One to eight eels collect sea creatures into a conga line and cash them in at a 
 | `sprout-of-order/` | Sprout of Order: `rules` (the puzzle), `puzzles` (the islands), `world` (votes, races, bots), `things` (models), `isle` (tortoise and gardeners), `main` |
 | `butte-heads/` | Butte Heads: `climb` (towers and goat movement), `world` (rules, flood, bots), `tower` (rock, ledges, water), `goats`, `main` |
 | `conger-line/` | Conger Line: `swim` (floors, swimming, trails), `world` (rules, bots), `club` (tiles, coral, clam), `eels`, `band` (music), `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads. `node tools/check-conger.mjs` plays bot games of Conger Line |
+| `boom-service/` | Boom Service: `grid` (floors, blasts, walking), `world` (rules, upgrades, bots), `hotel` (tiles, luggage, explosions), `bellhops`, `lift` (music), `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads. `node tools/check-conger.mjs` plays bot games of Conger Line. `node tools/check-boom.mjs` checks walking and rules and plays bot games of Boom Service |
 
 **Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker. Golf holes work the same way: edit `putter-space/courses.js` and run `check-putter`.
 

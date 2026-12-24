@@ -2,7 +2,8 @@
 import {$,COLS,clamp,lerp,ease,mixRows,wrap} from '../shared/util.js';
 import {T,scene,cam,R,sun,calm,fit,portrait,vw,vh,puff,drawPuffs,V3} from '../shared/stage.js';
 import {Session} from '../shared/session.js';
-import {initInput,raw,isTouch} from '../shared/input.js';
+import {initInput,isTouch} from '../shared/input.js';
+import {steerer} from '../shared/steer.js';
 import {tone,hiss} from '../shared/audio.js';
 import {initShell,hooks,profile,say,big,hint,scores,lobby,hudKit,el} from '../shared/shell.js';
 import {World,unpack,readIn,ROUNDS,TIME,LAST} from './world.js';
@@ -16,11 +17,8 @@ const S=new Session(game,profile('cl.hat'),hooks(()=>{clearEels();trails.clear()
 initShell(S,{id:game.id,title:['Conger','Line'],tagline:'Grow your line. Cut into theirs. Cash in at the clam.',optKey:'cl.hat',opts:HATS,optLabel:'Style',touch:'Dash',
  onPick(key,i){const p=S.W.P.find(p=>p.id===S.meId);if(S.mode!=='menu'||!p)return;if(key==='co'){const o=S.W.P.find(q=>q!==p&&q.co===i);if(o)o.co=p.co}p[key]=i},onStart(){if(S.W.ph==='over')S.W.lobby();else S.W.start()}});
 initInput({joystick:true});const kit=hudKit(S,()=>S.W.next()),arrow=el('div',{id:'arrow',hidden:true},el('i'),el('b',{textContent:'Clam'}));$('hud').append(arrow);
-/* Keys ease a pretend stick across, so taps make small turns. Then the push on screen is laid on the floor through the camera, so the eel goes exactly the way the stick points. */
-let wasB=false,at=null;const key={x:0,z:0},SP=new T.Vector3();
-function floorAt(x,y){SP.set(x,y,.5).unproject(cam).sub(cam.position);const k=-cam.position.y/SP.y;return[cam.position.x+SP.x*k,cam.position.z+SP.z*k]}
-function readInput(dt){const k=raw(),km=hypot(k.kx,k.kz)||1,e=ease(k.kx||k.kz?16:22,dt);key.x=lerp(key.x,k.kx/km,e);key.z=lerp(key.z,k.kz/km,e);let x=key.x+k.x,z=key.z+k.z,m=hypot(x,z);if(m>1){x/=m;z/=m;m=1}
- if(m<.12)x=z=0;else if(at){SP.set(at.x,0,at.z).project(cam);const a=SP.x,b=SP.y,p=floorAt(a,b),q=floorAt(a+x/m*48/vw,b-z/m*48/vh),u=q[0]-p[0],v=q[1]-p[1],l=hypot(u,v);if(l>1e-4&&Number.isFinite(l)){x=u/l*m;z=v/l*m}}
+let wasB=false,at=null;const steer=steerer();
+function readInput(dt){const{x,z,b}=steer(dt,at),k={b};
  inp.x=Math.round(x*100)/100;inp.z=Math.round(z*100)/100;if(k.b&&!wasB)inp.n++;wasB=k.b}
 /* ---------- this frame's state. Guests swim their own eel early, and draw every line from the path its head took. ---------- */
 let wSeen=0;function view(dt){const w=S.W;if(S.mode!=='client')return{t:w.t,ph:w.ph,pt:w.pt,r:w.round,fi:w.fi,ck:w.ck,ct:w.ct,P:w.P,B:w.B};
