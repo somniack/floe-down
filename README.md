@@ -10,6 +10,7 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Putter Space](https://somniack.github.io/floe-down/putter-space/)**: gravity golf for hamsters among giant snack planets
 - **[Coop d'État](https://somniack.github.io/floe-down/coop-detat/)**: hens in hats blowing up a palace yard with ticking eggs
 - **[Spice Invaders](https://somniack.github.io/floe-down/spice-invaders/)**: flying condiments shooting down hot peppers together
+- **[Sprout of Order](https://somniack.github.io/floe-down/sprout-of-order/)**: an ordering puzzle growing on a sleeping tortoise
 
 ## Floe Down
 
@@ -102,6 +103,19 @@ A team shoot 'em up for up to eight. Six levels from Mild to Inferno, each endin
 - Out of hearts? Your ship floats in a bubble until a friend flies into it. The run ends when everyone is down.
 - The host can start at Mild, Hot or Volcanic. Enemies get tougher with more players.
 
+## Sprout of Order
+
+An ordering puzzle for one to eight, made in admiration of the GROW games at [eyezmaze.com](https://www.eyezmaze.com/). All of the puzzles, characters and art here are original. The GROW games themselves are well worth playing, and several run in modern browsers.
+
+- Plant eight things on the tortoise's back, one a turn. Everything already planted grows a little each turn.
+- Some things only grow once another is big enough, and some get hurt if they are too small. The order is the puzzle.
+- **Together**: everyone votes on each panel, with five tries an island. The game names who breaks ties. Each player gets private clues and can share them.
+- **Race**: everyone has their own copy of the same island. First to grow all eight to MAX scores most.
+- Get everything to MAX and the tortoise gets up and walks. Run out of tries and the game shows you an order that works.
+- Click or tap a panel, press 1 to 8, or use the arrow keys and Space.
+
+There are 65 islands over three levels. `node tools/make-sprouts.mjs` makes them, trying all 40,320 orders of each one to be sure it can be solved.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -115,7 +129,8 @@ A team shoot 'em up for up to eight. Six levels from Mild to Inferno, each endin
 | `putter-space/` | Putter Space: `courses` (data), `world` (gravity, rules, bots), `space`, `hamsters`, `main` |
 | `coop-detat/` | Coop d'État: `world` (grid, eggs, blasts, bots), `yard`, `hens`, `main` |
 | `spice-invaders/` | Spice Invaders: `world` (weapons, waves, bosses, bots), `ink` (comic-book drawing), `foes`, `ships`, `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders |
+| `sprout-of-order/` | Sprout of Order: `rules` (the puzzle), `puzzles` (the islands), `world` (votes, races, bots), `things` (models), `isle` (tortoise and gardeners), `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games |
 
 **Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker. Golf holes work the same way: edit `putter-space/courses.js` and run `check-putter`.
 

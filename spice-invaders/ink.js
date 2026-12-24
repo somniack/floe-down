@@ -2,13 +2,10 @@
 // The field is drawn upright: right is x, up is minus z.
 import {T,scene,hemi,sun,O,C,canvasTex,calm} from '../shared/stage.js';
 import {lerp,ease} from '../shared/util.js';
+import {toon,INK,inkFlat,hull,inked} from '../shared/toon.js';
 const{sin,cos,PI,min,max,atan2,hypot,random,floor}=Math;
 hemi.intensity=1.1;hemi.color.set('#ffffff');hemi.groundColor.set('#b8a8d8');sun.color.set('#ffffff');sun.intensity=2.6;sun.position.set(-8,14,16);sun.castShadow=false;
-const ramp=new T.DataTexture(new Uint8Array([110,190,255]),3,1,T.RedFormat);ramp.minFilter=ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;
-export const toon=new T.MeshToonMaterial({vertexColors:true,gradientMap:ramp}),INK=new T.MeshBasicMaterial({color:'#1b1430',side:T.BackSide}),inkFlat=new T.MeshBasicMaterial({color:'#1b1430'});
-/* The outline: the same shape swollen along its normals and drawn inside out. */
-export const hull=(g,w)=>{const h=g.clone(),p=h.attributes.position,n=h.attributes.normal;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*w,p.getY(i)+n.getY(i)*w,p.getZ(i)+n.getZ(i)*w);return h};
-export function inked(g,w=.06){const o=new T.Group();o.add(new T.Mesh(g,toon),new T.Mesh(hull(g,w),INK));return o}
+export{toon,INK,inkFlat,hull,inked};
 export function swarm(g,n,w=.06){const a=new T.InstancedMesh(g,toon,n),b=new T.InstancedMesh(hull(g,w),INK,n);a.frustumCulled=b.frustumCulled=false;a.setColorAt(0,C.set('#fff'));scene.add(a,b);let k=0;
  return{begin(){k=0},put(hot){if(k>=n)return;O.updateMatrix();a.setMatrixAt(k,O.matrix);b.setMatrixAt(k,O.matrix);a.setColorAt(k++,hot?C.setRGB(3,3,3):C.set('#fff'))},end(){a.count=b.count=k;a.instanceMatrix.needsUpdate=b.instanceMatrix.needsUpdate=a.instanceColor.needsUpdate=true}}}
 
