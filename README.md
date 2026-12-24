@@ -11,6 +11,7 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Coop d'État](https://somniack.github.io/floe-down/coop-detat/)**: hens in hats blowing up a palace yard with ticking eggs
 - **[Spice Invaders](https://somniack.github.io/floe-down/spice-invaders/)**: flying condiments shooting down hot peppers together
 - **[Sprout of Order](https://somniack.github.io/floe-down/sprout-of-order/)**: an ordering puzzle growing on a sleeping tortoise
+- **[Butte Heads](https://somniack.github.io/floe-down/butte-heads/)**: goats racing up a rock tower ahead of a flood
 
 ## Floe Down
 
@@ -117,6 +118,17 @@ An ordering puzzle for one to eight, made in admiration of the GROW games at [ey
 
 There are 65 islands over three levels. `node tools/make-sprouts.mjs` makes them, trying all 40,320 orders of each one to be sure it can be solved.
 
+## Butte Heads
+
+One to eight goats climb up and around a rock tower while a flood rises below them. Four buttes a game, and the ledges are different every time.
+
+- Run with the arrow keys or A and D. Hold Space or up to keep jumping. X or down butts.
+- Butting a rival knocks them off the ledge and takes one of their bells. Landing on a head bounces you higher.
+- Bells are worth a point each. Drums and chilies throw you up, and big horns make you impossible to butt.
+- Loose planks give way, ice is slippery, and lifts slide from side to side.
+- The first to the top scores 10. After that you can drop rocks on everyone else.
+- If the flood catches you, you lose a bell and climb out on a ledge above it. The host sets how fast it rises.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -131,7 +143,8 @@ There are 65 islands over three levels. `node tools/make-sprouts.mjs` makes them
 | `coop-detat/` | Coop d'État: `world` (grid, eggs, blasts, bots), `yard`, `hens`, `main` |
 | `spice-invaders/` | Spice Invaders: `world` (weapons, waves, bosses, bots), `ink` (comic-book drawing), `foes`, `ships`, `main` |
 | `sprout-of-order/` | Sprout of Order: `rules` (the puzzle), `puzzles` (the islands), `world` (votes, races, bots), `things` (models), `isle` (tortoise and gardeners), `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games |
+| `butte-heads/` | Butte Heads: `climb` (towers and goat movement), `world` (rules, flood, bots), `tower` (rock, ledges, water), `goats`, `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders. `node tools/check-sprout.mjs` solves every island in Sprout of Order and plays bot games. `node tools/check-butte.mjs` checks that 1,000 towers can be climbed and plays bot games of Butte Heads |
 
 **Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker. Golf holes work the same way: edit `putter-space/courses.js` and run `check-putter`.
 
