@@ -37,7 +37,9 @@ export class Session{
   if(this.mode==='client'){if(this.link&&now-(this.inAt||0)>=33){const a=this.game.packIn(this.game.inp),s=''+a;if(s!==this.inWas||now-this.inAt>250){this.inWas=s;this.inAt=now;this.link.send(a)}}
    if(this.lastSnap&&now-this.lastSnap>8000)this.menu('Lost the connection to the host.');return}
   this.acc+=Math.min(.25,(now-this.simAt)/1000);this.simAt=now;while(this.acc>=1/60){this.W.step(1/60);this.acc-=1/60}
-  if(this.link&&now-this.sentAt>48){this.sentAt=now;this.link.send(this.W.snap(++this.seq))}
+  if(this.link&&now-this.sentAt>48){this.sentAt=now;const s=this.W.snap(++this.seq);
+   /* A world with secrets has priv(playerId): each guest gets only their own answer, as s.me. */
+   this.link.send(this.W.priv?pid=>({...s,me:this.W.priv(this.pids.get(pid))}):s)}
   if(this.playing||!document.hidden)this.collect(this.W.E)}
  /* Guests: the two snapshots around "100 ms ago", how far between them we are, and the newest. */
  window(){const b=this.buf,L=b.at(-1),t=performance.now()/1000+this.offset-.1;let A=b[0],B=L;for(let i=b.length-1;i>0;i--)if(b[i-1].t<=t){A=b[i-1];B=b[i];break}

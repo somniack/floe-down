@@ -1,5 +1,5 @@
 // Browser-to-browser play over WebRTC. PeerJS only introduces the players.
-//   host(code,{join,input,leave}) -> {send(snapshot),close()}
+//   host(code,{join,input,leave}) -> {send(snapshot, or peer id => snapshot),close()}
 //   join(code,hello,{snap,lost})  -> {send(input),close()}
 const within=(p,ms,m)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error(m)),ms))]);
 const NOONE='No game has that code. Check it with your host.',FAR='Could not reach the host. Try another network.';
@@ -14,7 +14,7 @@ export const makeNet=prefix=>({
    c.on('data',m=>{if(!m||typeof m!=='object')return;if(m.j&&!cs.has(c.peer)){cs.set(c.peer,c);cb.join(c.peer,m)}else if(m.i)cb.input(c.peer,m.i)});
    c.on('close',bye);c.on('error',bye);c.on('iceStateChanged',s=>{if(s==='failed'||s==='closed')bye()})});
   p.on('disconnected',()=>{if(!p.destroyed)setTimeout(()=>{try{p.reconnect()}catch{}},1500)});
-  return{send(s){for(const c of cs.values())if(c.open&&(c.dataChannel?.bufferedAmount||0)<30000)c.send(s)},close:()=>p.destroy()}},
+  return{send(s){for(const[pid,c]of cs)if(c.open&&(c.dataChannel?.bufferedAmount||0)<30000)c.send(typeof s==='function'?s(pid):s)},close:()=>p.destroy()}},
  async join(code,hello,cb){const p=await open(),c=p.connect(prefix+code,{serialization:'json',reliable:false});
   const got=new Promise((ok,no)=>{c.on('open',()=>c.send({j:1,...hello}));c.on('data',s=>{cb.snap(s);ok()});p.on('error',e=>no(new Error(e.type==='peer-unavailable'?NOONE:FAR)))});
   try{await within(got,15000,FAR)}catch(e){p.destroy();throw e}

@@ -5,6 +5,7 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Floe Down](https://somniack.github.io/floe-down/)**: penguin sumo on a melting ice floe
 - **[Crumb Cup](https://somniack.github.io/floe-down/crumb-cup/)**: toy car racing across household tables
 - **[Knit Wits](https://somniack.github.io/floe-down/knit-wits/)**: kittens fighting over a blanket with yarn
+- **[Odd Bot Out](https://somniack.github.io/floe-down/odd-bot-out/)**: find your friends hiding among forty dancing robots
 
 ## Floe Down
 
@@ -39,6 +40,18 @@ Three 90-second rounds for up to eight kittens. Whoever has knitted the most bla
 - Catnip makes you fast, the thimble protects your yarn, and the quilt bomb knits a patch on the spot.
 - Partway through each round the vacuum starts eating the blanket. Keep your yarn out of its way.
 
+## Odd Bot Out
+
+Three 80-second rounds for up to eight players on a dance floor of forty robots. Any robot could be a friend.
+
+- Steer with WASD, the arrow keys, a touch stick or a gamepad. The arrow marks your robot, and only you can see it.
+- Stand still at the jukebox, oil bar, arcade and photo booth for 1 point each, plus 2 for the full set. Everyone hears the chime, but not who caused it.
+- Face someone suspicious and press Space (or Zap). A player is worth 3 points. A real robot costs you 1 and blows your cover.
+- When the DJ calls Freeze, stop. When the DJ calls a colour, get onto it. Get it wrong and a light picks you out.
+- Get zapped and you wake up in another robot.
+
+The host's browser sends each guest only their own robot, so guests' browsers never hold the answer. The host's own tab has to know.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -47,7 +60,8 @@ Three 90-second rounds for up to eight kittens. Whoever has knitted the most bla
 | `floe/` | Floe Down: `world` (rules), `scene`, `penguins`, `main` |
 | `crumb-cup/` | Crumb Cup: `tracks` (data), `world` (rules), `cars`, `props`, `table`, `main` |
 | `knit-wits/` | Knit Wits: `world` (rules and bots), `blanket` (blanket, yarn, room), `kittens`, `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance |
+| `odd-bot-out/` | Odd Bot Out: `world` (rules and bots), `robots`, `disco` (room and floor), `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away |
 
 **Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker.
 

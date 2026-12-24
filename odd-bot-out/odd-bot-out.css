@@ -1,0 +1,15 @@
+:root{--display:Chango;--ink:#36103a;--deep:#8c1257;--ice:#fff6e8;--edge:#ffa63d;--red:#c8186f;--rededge:#7f0c48;--field:#ffe3bf;--back:#4a1a3f}
+h1{font-size:clamp(46px,5.4vw,72px);line-height:.95}
+#menu p{text-shadow:0 2px 0 var(--ink)}
+input::placeholder{color:#8a5440}
+#map{display:none}
+#big{font-size:clamp(34px,5vw,66px);top:104px;text-shadow:0 4px 0 var(--deep)}
+#big small{margin-top:8px;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 8px var(--ink)}
+#names div{color:#fff;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink),0 0 5px var(--ink)}
+#todo{position:absolute;right:14px;top:74px;margin:0;padding:8px 12px;list-style:none;background:var(--ice);border-radius:12px;font-weight:700;font-size:15px;display:grid;gap:3px}
+#todo li{display:flex;gap:8px;align-items:center}
+#todo li::before{content:'';width:16px;height:16px;border-radius:5px;background:var(--field);border:2px solid var(--ink)}
+#todo li.did{opacity:.6;text-decoration:line-through}
+#todo li.did::before{background:var(--red)}
+body.kit #feed{top:206px}
+@media(max-width:760px),(max-aspect-ratio:1/1){h1{font-size:clamp(40px,12vw,90px)}body.kit #big{top:290px}#feed div:not(:last-child){display:none}#todo{font-size:13px;padding:6px 10px}body.kit #feed{top:246px}}
