@@ -3,14 +3,15 @@ import {num} from '../shared/util.js';
 import {BaseWorld} from '../shared/world.js';
 import {N,FULL,makeRules,turn,total,plan} from './rules.js';
 import {PUZZLES} from './puzzles.js';
-export const ISLANDS=3,TRIES=5,VOTE=20,RACE=240;
+/* TIMERS: seconds a turn, the host picks. HOLD: how long a finished island stays up to be read. */
+export const ISLANDS=3,TRIES=5,TIMERS=[10,15,20,5],HOLD=25,RACE=240;
 const{random,floor,min,max}=Math,pick=a=>a[floor(random()*a.length)];
 const PRIZE=[10,8,7,6,6,5,5,5];
 export class World extends BaseWorld{
- constructor(){super();Object.assign(this,{ph:'lobby',pt:0,race:0,il:0,pz:0,tc:0,won:0,G:[],rl:null,sol:'',told:[],order:0});this.lobby()}
- add(o){const p=this.seat(o);if(!p)return null;Object.assign(p,{i:{n:0,v:-1,tn:-1,tell:0,re:0},n:0,cl:[],tell:0,re:0,got:0,think:0});this.P.push(p);if(this.race&&this.ph==='play')this.G.push(this.garden(p.id));if(this.ph!=='lobby')this.clue(p);return p}
+ constructor(){super();Object.assign(this,{ph:'lobby',pt:0,race:0,il:0,pz:0,tc:0,won:0,G:[],rl:null,sol:'',told:[],order:0,vt:TIMERS[0]});this.lobby()}
+ add(o){const p=this.seat(o);if(!p)return null;Object.assign(p,{i:{n:0,v:-1,tn:-1,tell:0,re:0,ok:-1},n:0,cl:[],tell:0,re:0,got:0,think:0});this.P.push(p);if(this.race&&this.ph==='play')this.G.push(this.garden(p.id));if(this.ph!=='lobby')this.clue(p);return p}
  remove(id){super.remove(id);if(this.race)this.G=this.G.filter(g=>g.id!==id)}
- garden(id,auto=''){return{id,auto,st:'pick',gt:auto?1.3:VOTE,tn:++this.tc,o:[],lv:Array(N).fill(0),pv:Array(N).fill(0),log:[],by:{},tr:1,best:0,ok:0,when:0,hist:[]}}
+ garden(id,auto=''){return{id,auto,st:'pick',gt:auto?1.3:this.vt*2,tn:++this.tc,o:[],lv:Array(N).fill(0),pv:Array(N).fill(0),log:[],by:{},tr:1,best:0,ok:0,when:0,hist:[]}}
  island(d){const L=PUZZLES[d];let k;do k=floor(random()*L.length);while(L.length>1&&k===this.lastPz);this.lastPz=k;[this.pz,this.sol]=L[k];this.hard=d;this.rl=makeRules(this.pz,d);this.told=[]}
  lobby(){this.ph='lobby';this.pt=0;this.won=0;this.il=0;this.island(0);this.G=[this.garden(0,this.messy(2))];for(const p of this.P){p.score=0;p.cl=[]}}
  /* A perfect order with a few swaps. */
@@ -24,9 +25,13 @@ export class World extends BaseWorld{
  /* ---------- one garden ---------- */
  tend(g,dt){g.gt-=dt;
   if(g.st==='pick'){if(g.auto){if(g.gt<=0)this.plant(g,+g.auto[g.o.length])}else if(this.ph==='play')this.race?this.own(g,dt):this.vote(g,dt)}
-  else if(g.st==='grow'){if(g.gt<=0){if(g.o.length<N){g.st='pick';g.tn=++this.tc;g.gt=g.auto?.5:VOTE}else this.done(g)}}
-  else if(g.st==='done'&&g.gt<=0)this.after(g)}
- done(g){const s=total(g.lv);g.st='done';g.gt=this.race?3:4.6;g.ok=s===FULL?1:0;g.hist.push([g.o.join(''),g.lv.join('')]);if(g.hist.length>4)g.hist.shift();if(s>g.best){g.best=s;g.when=this.t}if(this.ph!=='play')return;this.ev('f',g.id,s);
+  else if(g.st==='grow'){if(g.gt<=0){if(g.o.length<N){g.st='pick';g.tn=++this.tc;g.gt=g.auto?.5:this.vt}else this.done(g)}}
+  else if(g.st==='done'){if(g.gt<1e5&&this.ph!=='lobby'&&!(this.race&&g.ok)&&this.crowd(g).every(p=>this.ready(p,g)))g.gt=0;if(g.gt<=0)this.after(g)}}
+ /* A finished island is held until everyone looking at it is ready. */
+ crowd(g){const L=this.race&&this.ph==='play'?this.P.filter(p=>p.id===g.id):this.P,H=L.filter(p=>!p.bot);return H.length?H:L}
+ people(g){return this.crowd(g).some(p=>!p.bot)}
+ ready(p,g){return g?.st==='done'&&!p.bot&&p.i.ok===g.tn}
+ done(g){const s=total(g.lv);g.st='done';g.ok=s===FULL?1:0;g.gt=this.ph==='lobby'||!this.people(g)?4:this.race&&g.ok&&this.ph==='play'?3:HOLD;g.hist.push([g.o.join(''),g.lv.join('')]);if(g.hist.length>4)g.hist.shift();if(s>g.best){g.best=s;g.when=this.t}if(this.ph!=='play')return;this.ev('f',g.id,s);
   if(this.race){const p=this.P.find(p=>p.id===g.id);if(g.ok&&p){p.got=PRIZE[this.order++];p.score+=p.got;if(this.order===1)this.pt=min(this.pt,40)}}
   else for(const p of this.P){let c=0;for(const x in g.by)if(g.by[x].includes(p.id))c+=g.lv[x]===5?2:1;if(g.ok)c+=(TRIES+1-g.tr)*4;if(c>p.got){p.score+=c-p.got;p.got=c}}}
  after(g){if(this.ph==='lobby'){this.island(floor(random()*3));this.G=[this.garden(0,this.messy(floor(random()*3)))];return}
@@ -34,16 +39,21 @@ export class World extends BaseWorld{
   if(g.ok||!this.race&&g.tr>=TRIES){if(this.race)g.gt=1e6;else this.finish();return}
   this.again(g,1)}
  /* Only a finished try earns a new clue. */
- again(g,done){Object.assign(g,{st:'pick',gt:VOTE,tn:++this.tc,o:[],lv:Array(N).fill(0),pv:Array(N).fill(0),log:[],by:{},tr:g.tr+1,plan:null});if(done)for(const p of this.P)if(!this.race||p.id===g.id)this.clue(p)}
- /* Everyone votes. A person counts for more than a bot, and the watering can breaks ties. */
+ again(g,done){Object.assign(g,{st:'pick',gt:this.vt*2,tn:++this.tc,o:[],lv:Array(N).fill(0),pv:Array(N).fill(0),log:[],by:{},tr:g.tr+1,plan:null});if(done)for(const p of this.P)if(!this.race||p.id===g.id)this.clue(p)}
+ /* Everyone has one chip. When the timer runs out, the panel with the most chips is planted.
+    A tie goes to whoever holds the watering can, then to a panel with a person on it. */
  holder(g){const H=this.P.filter(p=>!p.bot),L=H.length?H:this.P;return L.length?L[(g.o.length+g.tr+this.il)%L.length].id:0}
  voteOf(p,g){return p.i.tn===g.tn&&p.i.v>=0&&!g.o.includes(p.i.v)?p.i.v:-1}
- vote(g,dt){const H=this.P.filter(p=>!p.bot),hv=H.map(p=>this.voteOf(p,g)),set=new Set(hv);
-  for(const p of this.P)if(p.bot&&this.voteOf(p,g)<0){if(p.think>0){p.think-=dt;continue}if(!H.length||VOTE-g.gt>2.5||hv.some(v=>v>=0)){const free=[...this.sol].map(Number).filter(x=>!g.o.includes(x)),h=hv.filter(v=>v>=0);p.i={...p.i,tn:g.tn,v:random()<(H.length?.18+.08*g.tr:.4+.12*g.tr)?free[0]:h.length&&random()<.6?pick(h):pick(free)};p.think=.5+random()*2}}
-  if(H.length?hv.length&&!set.has(-1):this.P.length&&this.P.every(p=>this.voteOf(p,g)>=0)){const agree=set.size<2;if(!g.set||g.set!==(agree?1:2)){g.set=agree?1:2;g.gt=min(g.gt,agree?.9:4)}}
-  if(g.gt>0)return;g.set=0;const T=Array(N).fill(0),can=this.P.find(p=>p.id===this.holder(g));for(const p of this.P){const v=this.voteOf(p,g);if(v>=0)T[v]+=p.bot?.4:1}
-  const top=max(...T),best=T.flatMap((v,i)=>v===top&&!g.o.includes(i)?[i]:[]),cv=can?this.voteOf(can,g):-1,x=best.includes(cv)?cv:pick(best);
-  g.by[x]=this.P.filter(p=>this.voteOf(p,g)===x).map(p=>p.id);this.plant(g,x)}
+ think(p,g,dt,hv){if((p.think-=dt)>0)return;p.think=.9+random()*2.2;const v=this.voteOf(p,g),people=hv.length>0,on=hv.filter(v=>v>=0),free=[...this.sol].map(Number).filter(x=>!g.o.includes(x));let to=v;
+  if(v<0){if(people&&!on.length&&g.gt>this.vt*.7)return;to=random()<(people?.18+.08*g.tr:.4+.12*g.tr)?free[0]:on.length&&random()<.7?pick(on):pick(free)}
+  else if(on.length&&!on.includes(v)&&random()<.45)to=pick(on);
+  if(to!==v)p.i={...p.i,tn:g.tn,v:to}}
+ vote(g,dt){const H=this.P.filter(p=>!p.bot),hv=H.map(p=>this.voteOf(p,g));for(const p of this.P)if(p.bot)this.think(p,g,dt,hv);
+  /* Once every chip is down and has stayed put for a moment, only the last three seconds are left. */
+  const V=this.P.map(p=>this.voteOf(p,g)),k=g.tn+':'+V;if(k!==g.vk){g.vk=k;g.still=0}else g.still+=dt;if(V.length&&!V.includes(-1)&&g.still>2)g.gt=min(g.gt,3);
+  if(g.gt>0)return;const T=Array(N).fill(0);for(const v of V)if(v>=0)T[v]++;const top=max(...T);if(!top){g.gt=this.vt;return}
+  const best=T.flatMap((v,i)=>v===top?[i]:[]),can=this.P.find(p=>p.id===this.holder(g)),cv=can?this.voteOf(can,g):-1,ours=best.filter(i=>hv.includes(i)),x=best.includes(cv)?cv:pick(ours.length?ours:best);
+  g.by[x]=this.P.filter((p,i)=>V[i]===x).map(p=>p.id);this.plant(g,x)}
  /* Racing: your island, your pace. */
  own(g,dt){const p=this.P.find(p=>p.id===g.id);if(!p)return;
   if(p.bot){if(!g.plan)g.plan=this.messy(max(0,4+this.il-g.tr+floor(random()*3)-1));if((p.think-=dt)<=0){p.think=1.4+random()*3;this.plant(g,+g.plan[g.o.length])}return}
@@ -52,24 +62,24 @@ export class World extends BaseWorld{
  finish(){const G=this.G,ok=G.some(g=>g.ok);this.ph='show';this.pt=0;if(!this.race&&ok)this.won++;
   if(this.race)for(const p of this.P){const g=G.find(g=>g.id===p.id);if(g&&!g.ok){p.got=floor(g.best/10);p.score+=p.got}}
   this.res=this.P.map(p=>{const g=G.find(g=>g.id===(this.race?p.id:0));return{id:p.id,b:g?.best||0,tr:g?.tr||0}});this.solved=ok?1:0;
-  if(ok){this.pt=this.race?7:6;this.ev('y')}else{this.G=[this.garden(0,this.sol)];this.ev('n')}}
+  if(ok){this.pt=this.race?7:1.5;this.ev('y')}else{this.G=[this.garden(0,this.sol)];this.ev('n')}}
  close(){this.ph='end';this.pt=16}
  step(dt){this.t+=dt;this.trimEvents();
   for(const p of this.P){const i=p.i;if(i.tell!==p.tell){p.tell=i.tell;const c=p.cl.find(c=>!this.told.includes(c));if(c!==undefined&&!this.race&&this.ph==='play'){this.told.push(c);this.ev('q',p.id,c)}}
    if(i.re!==p.re){p.re=i.re;const g=this.G.find(g=>g.id===p.id);if(this.race&&this.ph==='play'&&g&&g.st==='pick'&&g.o.length)this.again(g)}}
-  if(this.ph==='intro'){if((this.pt-=dt)<=0){this.ph='play';this.pt=RACE;for(const g of this.G)g.gt=VOTE}}
+  if(this.ph==='intro'){if((this.pt-=dt)<=0){this.ph='play';this.pt=RACE;for(const g of this.G)g.gt=this.vt*2}}
   else if(this.ph==='lobby'||this.ph==='show'&&!this.solved)for(const g of [...this.G])this.tend(g,dt);
   else if(this.ph==='play'){for(const g of [...this.G]){if(this.ph!=='play')break;this.tend(g,dt)}if(this.race&&this.ph==='play'){this.pt-=dt;if(this.pt<=0||this.G.length&&this.G.every(g=>g.ok&&g.gt>1e5))this.finish()}}
   else if(this.ph==='show'){if((this.pt-=dt)<=0)this.close()}
   else if(this.ph==='end'&&(this.pt-=dt)<=0)this.next()}
  /* What only this player may see: their clues and their own past tries. */
  priv(id){const p=this.P.find(p=>p.id===id),g=this.G.find(g=>g.id===id)||(this.race?null:this.G[0]);return[p?.cl||[],g?.hist||[]]}
- snap(q){const r=v=>Math.round(v*100)/100;return{q,t:r(this.t),h:[this.ph,r(max(0,this.pt)),this.race,this.il,this.pz,this.hard,this.won,this.solved||0],T:this.told,E:this.E.map(e=>[...e]),R:this.ph==='end'?this.res.map(r=>[r.id,r.b,r.tr]):[],
+ snap(q){const r=v=>Math.round(v*100)/100;return{q,t:r(this.t),h:[this.ph,r(max(0,this.pt)),this.race,this.il,this.pz,this.hard,this.won,this.solved||0,this.vt],T:this.told,E:this.E.map(e=>[...e]),R:this.ph==='end'?this.res.map(r=>[r.id,r.b,r.tr]):[],
   G:this.G.map(g=>[g.id,g.st[0],r(min(999,max(0,g.gt))),g.tn,g.tr,g.o.join(''),g.pv.join(''),g.lv.join(''),g.log.map(e=>e.join('')).join(),g.best,g.ok,g.auto?1:0,g.auto||this.race?0:this.holder(g)]),
-  P:this.P.map(p=>{const g=this.race?null:this.G[0];return[p.id,p.nm,p.co,p.ha,p.bot?1:0,p.k,p.score,p.got,g&&this.ph==='play'&&g.st==='pick'?this.voteOf(p,g):-1]})}}
+  P:this.P.map(p=>{const g=this.race?null:this.G[0];return[p.id,p.nm,p.co,p.ha,p.bot?1:0,p.k,p.score,p.got,g&&this.ph==='play'&&g.st==='pick'?this.voteOf(p,g):-1,this.ready(p,this.race&&this.ph==='play'?this.G.find(g=>g.id===p.id):this.G[0])?1:0]})}}
 }
 const ST={p:'pick',g:'grow',d:'done'},dig=s=>[...s].map(Number);
-export const unpack=s=>({t:s.t,ph:s.h[0],pt:s.h[1],race:s.h[2],il:s.h[3],pz:s.h[4],hard:s.h[5],won:s.h[6],solved:s.h[7],told:s.T,E:s.E,res:s.R.map(r=>({id:r[0],b:r[1],tr:r[2]})),me:s.me||[[],[]],
+export const unpack=s=>({t:s.t,ph:s.h[0],pt:s.h[1],race:s.h[2],il:s.h[3],pz:s.h[4],hard:s.h[5],won:s.h[6],solved:s.h[7],vt:s.h[8],told:s.T,E:s.E,res:s.R.map(r=>({id:r[0],b:r[1],tr:r[2]})),me:s.me||[[],[]],
  G:s.G.map(g=>({id:g[0],st:ST[g[1]],gt:g[2],tn:g[3],tr:g[4],o:dig(g[5]),pv:dig(g[6]),lv:dig(g[7]),log:g[8]?g[8].split(',').map(dig):[],best:g[9],ok:g[10],auto:g[11],can:g[12]})),
- P:s.P.map(p=>({id:p[0],nm:p[1],co:p[2],ha:p[3],bot:p[4],k:p[5],score:p[6],got:p[7],v:p[8],x:0,z:0,vx:0,vz:0}))});
-export const readIn=v=>({n:0,v:num(v[0],-1,N-1)|0,tn:num(v[1],-1,1e9)|0,tell:num(v[2],0,1e6)|0,re:num(v[3],0,1e6)|0});
+ P:s.P.map(p=>({id:p[0],nm:p[1],co:p[2],ha:p[3],bot:p[4],k:p[5],score:p[6],got:p[7],v:p[8],rd:p[9],x:0,z:0,vx:0,vz:0}))});
+export const readIn=v=>({n:0,v:num(v[0],-1,N-1)|0,tn:num(v[1],-1,1e9)|0,tell:num(v[2],0,1e6)|0,re:num(v[3],0,1e6)|0,ok:num(v[4]??-1,-1,1e9)|0});

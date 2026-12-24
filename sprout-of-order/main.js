@@ -4,29 +4,45 @@ import {T,scene,cam,R,calm,fit,portrait,vw,vh,puff,drawPuffs,V3} from '../shared
 import {Session} from '../shared/session.js';
 import {audio,tone,hiss} from '../shared/audio.js';
 import {initShell,hooks,profile,say,big,hint,scores,lobby,hudKit,el} from '../shared/shell.js';
-import {World,unpack,readIn,ISLANDS,TRIES,VOTE,RACE} from './world.js';
+import {World,unpack,readIn,ISLANDS,TRIES,TIMERS,HOLD} from './world.js';
 import {ITEMS,N,MAX,FULL,makeRules,plan,total,waiting} from './rules.js';
 import {drawIsle,drawThings,drawFolk,drawSparks,spark,top,mid,icons,clearFolk,clearThings,SPOT,HATS} from './isle.js';
 const{sin,cos,min,max,ceil,floor,random,PI}=Math;
-const inp={n:0,v:-1,tn:-1,tell:0,re:0};
-const game={id:'sproutoforder',inp,unpack,readIn,packIn:i=>[i.v,i.tn,i.tell,i.re],menuBots:5,soloBots:3,botNames:['Moss','Clover','Pip','Bramble','Fern','Turnip','Barley','Hazel'],makeWorld(mode){const w=new World();if(mode==='solo')w.race=1;return w}};
+const inp={n:0,v:-1,tn:-1,tell:0,re:0,ok:-1};
+const game={id:'sproutoforder',inp,unpack,readIn,packIn:i=>[i.v,i.tn,i.tell,i.re,i.ok],menuBots:5,soloBots:3,botNames:['Moss','Clover','Pip','Bramble','Fern','Turnip','Barley','Hazel'],makeWorld:()=>new World()};
 const IC=icons(),pic=i=>el('img',{src:IC[i],alt:ITEMS[i].nm});
-const S=new Session(game,profile('so.hat'),hooks(()=>{inp.v=-1;play=null;clearFolk();clearThings();for(const p of pops)p.d.remove();pops=[]}));
-let play=null,pops=[];
+const S=new Session(game,profile('so.hat'),hooks(()=>{inp.v=inp.ok=-1;drag=null;chips.forEach(c=>c.remove());chips.clear();play=null;clearFolk();clearThings();for(const p of pops)p.d.remove();pops=[]}));
+let play=null,pops=[],drag=null;const chips=new Map();
 initShell(S,{id:game.id,title:['Sprout','of Order'],tagline:'Plant eight things in the right order and wake the tortoise.',optKey:'so.hat',opts:HATS,optLabel:'Hat',touch:'',
  onPick(key,i){const p=S.W.P.find(p=>p.id===S.meId);if(S.mode!=='menu'||!p)return;if(key==='co'){const o=S.W.P.find(q=>q!==p&&q.co===i);if(o)o.co=p.co}p[key]=i},onStart(){if(S.W.ph==='over')S.W.lobby();else S.W.start()}});
-const kit=hudKit(S,()=>S.W.next()),modeB=el('button',{});$('extra').append(modeB);modeB.onclick=()=>{modeB.blur();if(S.isHost)S.W.race^=1};
+const kit=hudKit(S,()=>S.W.next()),modeB=el('button',{}),timeB=el('button',{});$('extra').append(modeB,timeB);timeB.onclick=()=>{timeB.blur();if(S.isHost)S.W.vt=TIMERS[(TIMERS.indexOf(S.W.vt)+1)%TIMERS.length]};modeB.onclick=()=>{modeB.blur();if(S.isHost)S.W.race^=1};
 
 /* ---------- panels ---------- */
-let cur=-1,V=null;const clock=el('div',{id:'clock'},el('i')),again=el('button',{id:'again',textContent:'Start over'}),pans=ITEMS.map((it,i)=>{const b=el('button',{type:'button',title:it.nm},pic(i),el('b'),el('span'));b.onclick=()=>{b.blur();vote(i)};return b}),dock=el('div',{id:'dock',hidden:true},clock,...pans,again),notes=el('div',{id:'notes',className:'slab',hidden:true}),open=el('button',{id:'open',textContent:'Notebook',hidden:true});
-$('hud').append(dock,notes,open);open.onclick=()=>{open.blur();notes.classList.toggle('up')};again.onclick=()=>{again.blur();inp.re++;tone(420,210,.15,.14,'triangle')};
-const mine=()=>V&&(V.G.find(g=>g.id===S.meId)||V.G[0]);
-function vote(i){audio();const g=mine();if(!g||V.ph!=='play'||g.auto||g.st!=='pick'||g.lv[i])return;inp.v=i;inp.tn=g.tn;cur=i;notes.classList.remove('up');tone(520+i*40,620+i*40,.08,.13,'triangle')}
-/* Arrows choose a panel, Space or Enter plants it, or press 1 to 8. */
-addEventListener('keydown',e=>{if(!S.playing||document.activeElement?.tagName==='INPUT'||document.activeElement?.tagName==='BUTTON'&&/Space|Enter/.test(e.code)||e.metaKey||e.ctrlKey)return;const d=/^(?:Digit|Numpad)([1-8])$/.exec(e.code);if(d)return vote(d[1]-1);const s={ArrowRight:1,KeyD:1,ArrowLeft:-1,KeyA:-1,ArrowDown:4,ArrowUp:-4}[e.code],g=mine();if(s&&g){e.preventDefault();const st=Math.abs(s)>1&&!portrait()?Math.sign(s):s;let c=cur<0&&st>0?-1:cur;for(let k=0;k<8;k++){c=(c+st+8)%8;if(!g.lv[c]){cur=c;break}if(Math.abs(st)>1&&k===1)break}}else if(/Space|Enter/.test(e.code)&&cur>=0){e.preventDefault();vote(cur)}});
+let cur=-1,V=null;const clock=el('div',{id:'clock'},el('i'),el('b')),again=el('button',{id:'again',textContent:'Start over'}),go=el('button',{id:'go'}),tray=el('div',{id:'tray'}),pans=ITEMS.map((it,i)=>{const b=el('button',{type:'button',className:'pan',title:it.nm},pic(i),el('b'));b.onclick=()=>{b.blur();vote(i)};return b}),dock=el('div',{id:'dock',hidden:true},clock,tray,...pans,again,go),notes=el('div',{id:'notes',className:'slab',hidden:true}),open=el('button',{id:'open',textContent:'Notebook',hidden:true});
+$('hud').append(dock,notes,open);open.onclick=()=>{open.blur();notes.classList.toggle('up')};again.onclick=()=>{again.blur();inp.re++;tone(420,210,.15,.14,'triangle')};go.onclick=()=>{go.blur();const g=mine();if(g?.st==='done'){inp.ok=g.tn;tone(500,750,.12,.14,'triangle')}};
+const mine=()=>V&&(V.G.find(g=>g.id===S.meId)||V.G[0]),canPick=g=>g&&V.ph==='play'&&!g.auto&&g.st==='pick',tap=i=>tone(520+i*40,620+i*40,.08,.13,'triangle');
+/* Where my chip is: under my finger, or where I left it. */
+const myPan=g=>canPick(g)?drag?drag.c:inp.tn===g.tn?inp.v:-1:-1;
+function vote(i){audio();const g=mine();if(!canPick(g)||g.lv[i])return;inp.v=i;inp.tn=g.tn;cur=i;notes.classList.remove('up');tap(i)}
+/* Drag the chip. Sharing an island, everyone sees it move as you go. Racing, it counts when you let go. */
+function dragTo(e){const g=mine();if(!drag||!canPick(g)||g.tn!==drag.tn){drag=null;return}const r=dock.getBoundingClientRect();drag.x=e.clientX-r.left-dock.clientLeft;drag.y=e.clientY-r.top-dock.clientTop;
+ const c=pans.findIndex((p,i)=>!g.lv[i]&&drag.x>=p.offsetLeft-4&&drag.x<=p.offsetLeft+p.offsetWidth+4&&drag.y>=p.offsetTop-4&&drag.y<=p.offsetTop+p.offsetHeight+4);if(c!==drag.c){drag.c=c;if(c>=0)tap(c)}if(!V.race){inp.v=c;inp.tn=g.tn}}
+function grab(e){const g=mine();if(!canPick(g))return;e.preventDefault();audio();drag={tn:g.tn,c:myPan(g),x:0,y:0};e.currentTarget.setPointerCapture(e.pointerId);dragTo(e)}
+function drop(e){if(!drag)return;if(e.type==='pointerup')dragTo(e);const c=drag?.c??-1;drag=null;if(e.type==='pointerup'&&c>=0)vote(c)}
+/* Arrows move the chip, or press 1 to 8. In a race, Space plants. */
+addEventListener('keydown',e=>{if(!S.playing||document.activeElement?.tagName==='INPUT'||document.activeElement?.tagName==='BUTTON'&&/Space|Enter/.test(e.code)||e.metaKey||e.ctrlKey)return;const d=/^(?:Digit|Numpad)([1-8])$/.exec(e.code),g=mine();if(d)return vote(d[1]-1);if(!g)return;const s={ArrowRight:1,KeyD:1,ArrowLeft:-1,KeyA:-1,ArrowDown:4,KeyS:4,ArrowUp:-4,KeyW:-4}[e.code];
+ if(s&&canPick(g)){e.preventDefault();let c=cur<0?s>0?-s:0:cur;for(let k=0;k<8;k++){c=(c+(k&&Math.abs(s)>1?1:s)+8)%8;if(!g.lv[c]){cur=c;break}}if(!V.race)vote(cur)}
+ else if(/Space|Enter/.test(e.code)){e.preventDefault();if(g.st==='done'&&!go.hidden)go.click();else if(cur>=0)vote(cur)}});
+/* One chip each: on a panel, in the tray, or in your hand. */
+function drawChips(g){const show=S.playing&&!dock.hidden,L=show?V.race?V.P.filter(p=>p.id===S.meId):V.P:[],spots={},seen=new Set();for(const p of L){const c=p.id===S.meId?myPan(g):p.v;(spots[c]??=[]).push(p)}
+ for(const c in spots){const box=+c<0?tray:pans[c],n=spots[c].length,w=box.offsetWidth,h=box.offsetHeight,tall=+c<0&&h>w,per=tall?2:+c<0?8:4,rows=ceil(n/per);
+  spots[c].forEach((p,i)=>{seen.add(p.id);const me=p.id===S.meId;let d=chips.get(p.id);if(!d){d=el('div',{className:'chip'+(me?' me':''),title:me?'Drag your chip onto a panel':p.nm},el('span'));if(me){d.onpointerdown=grab;d.onpointermove=e=>{if(drag)dragTo(e)};d.onpointerup=d.onpointercancel=drop}dock.append(d);chips.set(p.id,d)}
+   const row=floor(i/per),inRow=min(per,n-row*per),k=i%per,gap=min(w/per,+c<0?38:24),x=box.offsetLeft+w/2+(k-(inRow-1)/2)*gap,y=box.offsetTop+(+c<0?h/2+(row-(rows-1)/2)*(tall?h/4.1:0):h*(rows>1?.46+row*.4:.84)),hold=me&&drag;
+   d.style.setProperty('--k',COLS[p.co]);d.style.transform=`translate(${hold?drag.x:x}px,${hold?drag.y:y}px) translate(-50%,-50%)`;d.classList.toggle('hold',!!hold);d.classList.toggle('call',me&&canPick(g)&&+c<0&&!hold);d.classList.toggle('ok',!!p.rd);const t=p.rd?'✓':[...p.nm][0]||'?';if(d.firstChild.textContent!==t)d.firstChild.textContent=t})}
+ for(const[k,d]of chips)if(!seen.has(k)){d.remove();chips.delete(k)}}
 
 /* ---------- state for this frame ---------- */
-function view(){const w=S.W;if(S.mode!=='client'){return{ph:w.ph,pt:w.pt,race:w.race,il:w.il,pz:w.pz,hard:w.hard,won:w.won,solved:w.solved,told:w.told,res:w.res||[],me:w.priv(S.meId),P:w.P.map(p=>({...p,v:!w.race&&w.ph==='play'&&w.G[0]?.st==='pick'?w.voteOf(p,w.G[0]):-1})),G:w.G.map(g=>({...g,can:w.race||g.auto?0:w.holder(g)}))}}return S.buf.at(-1)}
+function view(){const w=S.W;if(S.mode!=='client'){return{ph:w.ph,pt:w.pt,race:w.race,il:w.il,pz:w.pz,hard:w.hard,won:w.won,solved:w.solved,vt:w.vt,told:w.told,res:w.res||[],me:w.priv(S.meId),P:w.P.map(p=>({...p,rd:w.ready(p,w.race&&w.ph==='play'?w.G.find(g=>g.id===p.id):w.G[0])?1:0,v:!w.race&&w.ph==='play'&&w.G[0]?.st==='pick'?w.voteOf(p,w.G[0]):-1})),G:w.G.map(g=>({...g,can:w.race||g.auto?0:w.holder(g)}))}}return S.buf.at(-1)}
 let RL=null,rk='';const rules=()=>{const k=V.pz+'.'+V.hard;if(k!==rk){rk=k;RL=makeRules(V.pz,V.hard)}return RL};
 
 /* ---------- playing a turn back: the log is shown one step at a time ---------- */
@@ -44,37 +60,42 @@ function playback(g,dt){const key=g.tn+g.st;if(!play||play.id!==g.id)play={id:g.
 /* ---------- notebook ---------- */
 const plural=i=>i===6,vb=(i,s)=>s+(plural(i)?'':'s');
 function clueRow(c){const r=rules().list[c],A=ITEMS[r.a].nm,B=ITEMS[r.b].nm,b=B.toLowerCase();return el('li',{},el('span',{},pic(r.a),pic(r.b)),el('div',{},...r.k?[el('b',{textContent:`${A} ${r.tx}`}),`When ${A} hits Lv ${r.at}, unless ${B} ${plural(r.b)?'are':'is'} Lv 1 or already Lv ${r.to}.`]:[el('b',{textContent:`${A} ${r.tx}`}),`${B} ${vb(r.b,'need')} ${A} at Lv ${r.at} to reach Lv ${r.to}.`]))}
-let nk='';function notebook(show){notes.hidden=!show;open.hidden=!show;if(!show)return;const[cl,hist]=V.me,k=JSON.stringify([cl,hist,V.told,V.race,V.pz]);if(k===nk)return;nk=k;const secret=cl.filter(c=>!V.told.includes(c)).reverse(),out=[];
+let tick=0,nk='';function notebook(show){notes.hidden=!show;open.hidden=!show;if(!show)return;const[cl,hist]=V.me,k=JSON.stringify([cl,hist,V.told,V.race,V.pz]);if(k===nk)return;nk=k;const secret=cl.filter(c=>!V.told.includes(c)).reverse(),out=[];
  if(secret.length){out.push(el('h3',{textContent:V.race?'Your clues':'Only you know'}),el('ul',{},...secret.map(clueRow)));if(!V.race){const b=el('button',{textContent:'Tell everyone'});b.onclick=()=>{b.blur();inp.tell++};out.push(b)}}
  if(V.told.length)out.push(el('h3',{textContent:'Everyone knows'}),el('ul',{},...[...V.told].reverse().map(clueRow)));
  if(hist.length)out.push(el('h3',{textContent:'Last tries'}),...[...hist].reverse().map(([o,l])=>el('div',{className:'try'},...[...o].map(x=>el('div',{className:l[x]==='5'?'m':''},pic(+x),l[x])),el('em',{textContent:total([...l].map(Number))}))));
  notes.replaceChildren(...out);if(open.hidden===false&&!notes.classList.contains('up')){open.textContent=secret.length?'Notebook: new clue':'Notebook'}}
 
 /* ---------- events ---------- */
-let grownAt=0;function fx(e){const[,k,a,b]=e,q=!S.playing,nm=i=>V.P.find(p=>p.id===i)?.nm||'Someone';if(q)return;
- if(k==='i')[262,330,392,523].forEach((f,i)=>tone(f,f,.16,.14,'triangle',i*.1));
+let saidAt=0,said='';function fx(e){const[,k,a,b]=e,q=!S.playing,nm=i=>V.P.find(p=>p.id===i)?.nm||'Someone';if(q)return;
+ if(k==='i'){cur=-1;for(const p of pops)p.d.remove();pops=[]}if(k==='i')[262,330,392,523].forEach((f,i)=>tone(f,f,.16,.14,'triangle',i*.1));
  else if(k==='q'){say(nm(a)+' shared a clue');tone(700,1000,.14,.14,'triangle')}
- else if(k==='f'&&V.race){if(b===FULL)say(a===S.meId?'You grew them all!':nm(a)+' grew them all!')}
- else if(k==='y'||k==='w')[523,659,784,1047,1319].forEach((f,i)=>tone(f,f,.26,.16,'triangle',i*.11));
+ else if(k==='f'){if(b===FULL&&!V.race)[523,659,784,1047,1319].forEach((f,i)=>tone(f,f,.26,.16,'triangle',i*.11));if(b===FULL&&V.race)say(a===S.meId?'You grew them all!':nm(a)+' grew them all!')}
+ else if(k==='y'&&V.race||k==='w')[523,659,784,1047,1319].forEach((f,i)=>tone(f,f,.26,.16,'triangle',i*.11));
  else if(k==='n')[392,349,330,262].forEach((f,i)=>tone(f,f,.22,.15,'triangle',i*.14))}
 
 /* ---------- screens ---------- */
+/* A finished island is held up with a tag on everything. */
+const tags=ITEMS.map(()=>{const d=el('div',{className:'tag',hidden:true},el('b'),el('span'));$('names').append(d);return d});
+function drawTags(g){const show=S.playing&&g?.st==='done'&&['play','show'].includes(V.ph)&&play;ITEMS.forEach((it,i)=>{const d=tags[i],l=play?.lv[i];d.hidden=!show||!l;if(d.hidden)return;d.classList.toggle('max',l===MAX);d.firstChild.textContent=l===MAX?'MAX':'Lv '+l;d.lastChild.textContent=it.st[l-1];V3.set(...top(i,l)).project(cam);const x=(V3.x+1)*vw/2,y=(1-V3.y)*vh/2-2,low=d.offsetHeight+(portrait()||Math.abs(x-vw/2)<150?vh<=480?66:104:10);d.style.transform=`translate(${x}px,${max(y,low)}px) translate(-50%,-100%)`})}
 const bubbles=ITEMS.map(()=>{const d=el('div',{className:'wait',hidden:true},el('img',{alt:''}));$('names').append(d);d.w=-1;return d});
 function hud(g){const on=S.playing,me=V.P.find(p=>p.id===S.meId),n=V.P.length,bots=V.P.filter(p=>p.bot).length,run=on&&['intro','play','show'].includes(V.ph),picking=on&&V.ph==='play'&&g?.st==='pick'&&!g.auto,sum=total(play?.lv||[0]),s=ceil(V.pt),touch=document.body.classList.contains('touch');
  const best=p=>V.G.find(g=>g.id===p.id)?.best||0;
  scores(run?[...V.P].sort((a,b)=>V.race?best(b)-best(a)||b.score-a.score:b.score-a.score||a.id-b.id).map(p=>({co:p.co,nm:p.nm,val:V.race?best(p)||'-':p.score,me:p.id===S.meId})):[]);
  kit.badge(run&&V.ph!=='intro'?`${sum} / ${FULL}`:'',V.ph==='show'?'Island '+(V.il+1):`Island ${V.il+1} of ${ISLANDS}. `+(V.race?`Try ${g?.tr||1}. ${floor(s/60)}:${String(s%60).padStart(2,'0')}`:`Try ${g?.tr||1} of ${TRIES}`));
- let a='',b='';if(on){if(V.ph==='intro'){a='Island '+(V.il+1);b=V.race?'Same island for everyone. First to grow all eight to the top wins.':'Eight things, one order. Vote on each one together.'}
+ let a='',b='';if(on){if(V.ph==='intro'){a='Island '+(V.il+1);b=V.race?'Same island for everyone. First to grow all eight to the top wins.':'Eight things, one order. Move your chip to vote. Most chips gets planted.'}
   else if(V.ph==='show'){if(V.solved){a='All grown!';b=V.race?'':'The tortoise is up.'}else if(g?.st==='done'){a='That’s the way!'}else if(play&&!g.o.length){a='Watch closely';b='Here is one order that works.'}}
   else if(V.ph==='play'&&g?.st==='done'){a=g.ok?'All grown!':sum+' of '+FULL;b=g.ok?'':V.race?'Again! You get another clue.':g.tr<TRIES?'Try again. Everyone gets another clue.':'That was the last try.'}
-  else if(V.ph==='over'){const t=[...V.P].sort((a,b)=>b.score-a.score)[0];a=V.race?t?.nm+' wins':`${V.won} of ${ISLANDS} islands grown`;b=V.race?`${t?.score} point${t?.score===1?'':'s'}`:`Greenest thumb: ${t?.nm}, ${t?.score} point${t?.score===1?'':'s'}`}}if(a==='All grown!'){grownAt||=performance.now();if(performance.now()-grownAt>2000)a=b=''}else grownAt=0;big(a,b);
- dock.hidden=!run||V.ph==='intro';if(!dock.hidden){const left=picking&&!V.race?clamp(g.gt/VOTE,0,1):0;clock.hidden=!!V.race||!picking;clock.style.setProperty('--v',left);again.hidden=!(V.race&&picking&&g.o.length);
-  pans.forEach((p,i)=>{const l=play?.lv[i]||0,used=!!(g?.lv[i]||l),my=picking&&inp.tn===g.tn&&inp.v===i&&!used;p.className='pan '+(used?'used ':'')+(l===MAX?'max ':'')+(my?'mine ':'')+(cur===i&&!used&&!touch?'cur':'');p.disabled=!picking||used;const t=l?l===MAX?'MAX':'Lv '+l:'';if(p.children[1].textContent!==t)p.children[1].textContent=t;const v=V.P.filter(q=>q.id===S.meId?my&&!V.race:q.v===i).map(q=>q.co),k=v.join();if(p.k!==k){p.k=k;p.children[2].replaceChildren(...v.map(c=>{const d=el('i');d.style.setProperty('--k',COLS[c]);return d}))}})}
+  else if(V.ph==='over'){const t=[...V.P].sort((a,b)=>b.score-a.score)[0];a=V.race?t?.nm+' wins':`${V.won} of ${ISLANDS} islands grown`;b=V.race?`${t?.score} point${t?.score===1?'':'s'}`:`Greenest thumb: ${t?.nm}, ${t?.score} point${t?.score===1?'':'s'}`}}if(a!==said){said=a;saidAt=performance.now()}if((g?.st==='done'||V.ph==='show'&&V.solved)&&performance.now()-saidAt>2200)a=b='';big(a,b);
+ dock.hidden=!run||V.ph==='intro';if(!dock.hidden){const held=g?.st==='done'&&!(V.race&&V.ph==='play'&&g.ok)&&(V.ph==='play'||!V.solved),timed=picking&&!V.race,sec=ceil(g?.gt||0),span=held?HOLD:V.vt*(g?.o.length?1:2);clock.hidden=!timed&&!held;clock.style.setProperty('--v',clamp((g?.gt||0)/span,0,1));clock.classList.toggle('low',timed&&sec<=3);clock.lastChild.textContent=sec;if(timed&&sec<=3&&sec!==tick&&sec>0)tone(880,880,.05,.1,'square');tick=timed?sec:0;
+  const hum=V.P.filter(p=>!p.bot),rd=hum.filter(p=>p.rd).length,solo=V.race&&V.ph==='play'||hum.length<2;go.hidden=!held;go.disabled=!!me?.rd;go.textContent=(V.ph==='show'||g?.ok?'Carry on':!V.race&&g?.tr>=TRIES?'Show me an order':'Try again')+(solo?'':` (${rd} of ${hum.length} ready)`);
+  const cnt=Array(N).fill(0);if(timed)for(const p of V.P){const c=p.id===S.meId?myPan(g):p.v;if(c>=0)cnt[c]++}const lead=max(...cnt);again.hidden=!(V.race&&picking&&g.o.length);
+  pans.forEach((p,i)=>{const l=play?.lv[i]||0,used=!!(g?.lv[i]||l),my=myPan(g)===i&&!used;p.className='pan '+(used?'used ':'')+(held?'held ':'')+(lead&&cnt[i]===lead?'lead ':'')+(g?.st==='grow'&&g.o.at(-1)===i?'won ':'')+(l===MAX?'max ':'')+(my?'mine ':'')+(V.race&&cur===i&&!used&&!touch?'cur':'');p.disabled=!picking||used;const t=l?l===MAX?'MAX':'Lv '+l:'';if(p.children[1].textContent!==t)p.children[1].textContent=t;})}
  notebook(on&&V.ph==='play');
- lobby(S,{show:on&&(V.ph==='lobby'||V.ph==='over'),n,bots,ready:n>0,start:V.ph==='over'?'Back to lobby':'Start game',wait:'The host starts the game. '+(V.race?'You will race on your own islands.':'You will all share one island.')});modeB.textContent=V.race?'Mode: Race, everyone has their own island':'Mode: Together, vote on one island';
+ lobby(S,{show:on&&(V.ph==='lobby'||V.ph==='over'),n,bots,ready:n>0,start:V.ph==='over'?'Back to lobby':'Start game',wait:'The host starts the game. '+(V.race?'You will race on your own islands.':'You will all share one island.')});modeB.textContent=V.race?'Mode: Race, everyone has their own island':'Mode: Together, vote on one island';timeB.hidden=!!V.race;timeB.textContent=`Turn timer: ${V.vt} seconds`;
  kit.results(V.race?'Island '+(V.il+1)+' results':V.solved?'Island '+(V.il+1)+' is all grown':'So close. Best was '+(V.res[0]?.b||0),on&&V.ph==='end'?[...V.P].sort((a,b)=>b.score-a.score).map(p=>{const r=V.res.find(r=>r.id===p.id);return{co:p.co,nm:p.nm,me:p.id===S.meId,cells:[V.race?(r?.b||0)+' / '+FULL:'','+'+p.got,p.score+' pts']}}):null,V.il+1<ISLANDS?'Next island':'See the winner');
- const can=V.P.find(p=>p.id===g?.can),tie=picking&&!V.race&&new Set(V.P.filter(p=>!p.bot&&p.v>=0).map(p=>p.v)).size>1;
- hint(picking&&innerHeight>480?tie?`You disagree! ${can?.id===S.meId?'You break':can?.nm+' breaks'} any tie.`:V.il===0&&g.tr===1?g.o.length===0?touch?'Tap a panel to plant it.':'Click a panel to plant it, or press 1 to 8.':g.o.length===1?'Everything planted grows a little each turn.':g.o.length<4?'A bubble shows what something is waiting for.':'':'':'')}
+ const can=V.P.find(p=>p.id===g?.can),tie=picking&&!V.race&&!dock.hidden&&pans.filter(p=>p.classList.contains('lead')).length>1;
+ hint(picking&&innerHeight>480?tie?`It’s a tie! ${can?.id===S.meId?'Your chip decides':can?.nm+'’s chip decides'} if ${can?.id===S.meId?'yours':'it'} is on one of them.`:V.il===0&&g.tr===1?g.o.length===0?V.race?'Drop your chip on a panel to plant it.':'Move your chip to what you think comes first.':g.o.length===1?'Everything planted can grow each turn.':g.o.length<4?'A bubble shows what something is waiting for.':'':'':'')}
 function drawWaits(g){const show=S.playing&&V.ph==='play'&&g?.st==='pick'&&play;ITEMS.forEach((_,i)=>{const w=show?waiting(rules(),play.lv,i):-1,d=bubbles[i];d.hidden=w<0;if(w<0)return;if(d.w!==w){d.w=w;d.firstChild.src=IC[w]}V3.set(...top(i,play.lv[i])).project(cam);d.style.transform=`translate(${(V3.x+1)*vw/2}px,${(1-V3.y)*vh/2-8}px) translate(-50%,-100%)`})}
 
 /* ---------- frame loop ---------- */
@@ -83,10 +104,10 @@ function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=min
  V=view();const g=mine();if(g)playback(g,dt);while(S.events.length)fx(S.events.shift());fit();const menu=!S.playing,port=portrait()&&vw<vh,as=vw/vh,lobbyOn=!menu&&(V.ph==='lobby'||V.ph==='over');shift=lerp(shift,menu?1:0,ease(4,dt));lob=lerp(lob,lobbyOn?1:0,ease(4,dt));
  const lv=play?.lv||Array(N).fill(0),sum=total(lv),up=sum===FULL&&(g?.st==='done'||V.solved&&V.ph!=='play'),picking=g?.st==='pick';
  /* Leave room for the panels below and the notebook on the right. */
- const short=vh<=480,h=menu?port?34:21:port?max(24,20/as):short?19.5:max(17.6,24/as);D=lerp(D||h,h,ease(3,dt));cy=lerp(cy,menu?.6:port?-2.2:short?-1.7:-1.35,ease(3,dt));yaw=calm?0:sin(T0*.13)*.05;const d=D/(2*TAN),e=.56;cam.position.set(sin(yaw)*cos(e)*d,cy+sin(e)*d,cos(yaw)*cos(e)*d);cam.lookAt(0,cy,0);cam.far=d+80;cam.near=max(1,d-60);cam.updateProjectionMatrix();cam.setViewOffset(vw,vh,port?0:-shift*vw*.17+(1-shift)*(1-lob)*(short?0:vw*.035),(port?shift*vh*.25:0)+lob*vh*(port?.08:.06),vw,vh);cam.updateMatrixWorld();
- drawIsle(sum/FULL,up,dt,T0);const aim=picking&&inp.tn===g.tn?inp.v:-1;drawThings(lv,dt,T0,aim>=0?aim:cur>=0&&picking&&!lv[cur]?cur:-1);
+ const short=vh<=480,h=menu?port?34:21:port?max(24,20/as):short?19.5:max(18.6,24/as);D=lerp(D||h,h,ease(3,dt));cy=lerp(cy,menu?.6:lobbyOn?-1.35:port?-3.1:short?-2.6:-2.6,ease(3,dt));yaw=calm?0:sin(T0*.13)*.05;const d=D/(2*TAN),e=.56;cam.position.set(sin(yaw)*cos(e)*d,cy+sin(e)*d,cos(yaw)*cos(e)*d);cam.lookAt(0,cy,0);cam.far=d+80;cam.near=max(1,d-60);cam.updateProjectionMatrix();cam.setViewOffset(vw,vh,port?0:-shift*vw*.17+(1-shift)*(1-lob)*(short?0:vw*.035),(port?shift*vh*.25:0)+lob*vh*(port?.08:.06),vw,vh);cam.updateMatrixWorld();
+ drawIsle(sum/FULL,up,dt,T0);const aim=myPan(g);drawThings(lv,dt,T0,aim>=0?aim:V.race&&cur>=0&&picking&&!lv[cur]?cur:-1);
  const folk=menu||lobbyOn||!V.race?V.P:V.P.filter(p=>p.id===S.meId),lastPlanted=g?.st==='grow'?g.o.at(-1):-1;
  drawFolk(folk,dt,T0,{meId:S.meId,menu,cheer:up,goal:p=>g?.st==='grow'&&play?.t<1.6?lastPlanted:picking&&V.ph==='play'?p.id===S.meId?aim:p.v:-1});
- drawSparks(dt);drawPuffs(dt);drawPops(dt);drawWaits(g);hud(g);if(up&&random()<dt*9)puff((random()-.5)*12,6+random()*2,(random()-.5)*5,3,COLS[floor(random()*8)],3,.16,.4);R.render(scene,cam)}
+ drawSparks(dt);drawPuffs(dt);drawPops(dt);drawWaits(g);hud(g);drawTags(g);drawChips(g);if(up&&random()<dt*9)puff((random()-.5)*12,6+random()*2,(random()-.5)*5,3,COLS[floor(random()*8)],3,.16,.4);R.render(scene,cam)}
 S.menu();frame();
 Object.defineProperty(window,'__fd',{value:{S,inp,vote,get V(){return V},get play(){return play}}});
