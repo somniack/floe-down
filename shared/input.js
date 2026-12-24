@@ -1,0 +1,19 @@
+// Keyboard, touch and gamepad. raw() gives keys and stick apart so each game can treat them its own way.
+import {$} from './util.js';
+import {audio} from './audio.js';
+const keys=new Set(),MOVE={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
+const typing=()=>document.activeElement?.tagName==='INPUT';
+let sid=null,sx=0,sz=0,ox=0,oy=0,did=null;
+export function initInput(){
+ addEventListener('keydown',e=>{if(typing()||e.metaKey||e.ctrlKey)return;if(MOVE[e.code]||e.code==='Space'){if(e.code==='Space'&&document.activeElement?.tagName==='BUTTON')return;e.preventDefault();keys.add(e.code);audio()}});
+ addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+ const stick=$('stick'),knob=stick.firstChild;
+ $('c').addEventListener('pointerdown',e=>{audio();document.activeElement?.blur();if(e.pointerType==='mouse'){did=e.pointerId;return}
+  document.body.classList.add('touch');if(e.clientX<innerWidth*.55&&sid===null){sid=e.pointerId;ox=e.clientX;oy=e.clientY;stick.style.left=ox-60+'px';stick.style.top=oy-60+'px';stick.style.bottom='auto'}else did=e.pointerId});
+ addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;let dx=(e.clientX-ox)/46,dy=(e.clientY-oy)/46;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}sx=dx;sz=dy;knob.style.transform=`translate(${dx*32}px,${dy*32}px)`});
+ const up=e=>{if(e.pointerId===sid){sid=null;sx=sz=0;knob.style.transform='';stick.removeAttribute('style')}if(e.pointerId===did)did=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch')}
+export function raw(){let kx=0,kz=0,x=sx,z=sz,b=keys.has('Space')||did!==null;for(const k of keys)if(MOVE[k]){kx+=MOVE[k][0];kz+=MOVE[k][1]}
+ for(const g of navigator.getGamepads?.()||[])if(g){if(Math.hypot(g.axes[0],g.axes[1])>.2){x+=g.axes[0];z+=g.axes[1]}b=b||!!g.buttons[0]?.pressed}
+ return{kx:Math.sign(kx),kz:Math.sign(kz),x,z,b}}
+export const isTouch=()=>document.body.classList.contains('touch');

@@ -1,0 +1,78 @@
+/* Shared look. A game's page sets its own colours and lettering on :root. */
+:root{color-scheme:light;--display:Rubik;--field:#d8f1f7;--back:#7fd0df;--ink:#07323f;--deep:#0b5468;--ice:#f5fcff;--edge:#86d6e8;--red:#f0392b;--rededge:#a81d14;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--back);color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif;overscroll-behavior:none}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:10px 18px;font-weight:700;background:var(--ice);box-shadow:0 6px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--edge)}
+button:disabled{opacity:.55;cursor:default}
+button.go{background:var(--red);color:#fff;box-shadow:0 6px 0 var(--rededge);font-size:19px}
+button.go:active{box-shadow:0 1px 0 var(--rededge)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#menu{position:fixed;inset:0 auto 0 0;width:min(470px,100%);padding:clamp(16px,4vh,44px) clamp(16px,3vw,44px);display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,22px);overflow:auto;pointer-events:none}
+#menu>*{pointer-events:auto}
+h1{margin:0;font:400 clamp(44px,7.4vw,84px)/.88 var(--display),Rubik,sans-serif;color:var(--ice);text-shadow:0 5px 0 var(--deep);width:max-content;pointer-events:none!important}
+h1 span{display:block}
+#menu p{margin:0;max-width:30ch;font-weight:700;font-size:19px;color:#fff;text-shadow:0 2px 0 var(--deep)}
+.slab{background:var(--ice);border-radius:18px;box-shadow:0 12px 0 var(--edge);padding:18px;display:grid;gap:14px}
+.slab button:not(.go){background:var(--field)}
+label{font-weight:700;font-size:15px;display:grid;gap:6px}
+input{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--field);padding:8px 14px;font-weight:700}
+input::placeholder{color:#3f7482}
+.pick{display:flex;gap:8px;justify-content:space-between}
+.pick button{flex:1;padding:0;min-height:40px;box-shadow:none;border-radius:10px;font-size:14px}
+.pick button:active{transform:none}
+.pick [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.slab .cols button{background:var(--k)}
+.join{display:grid;grid-template-columns:1fr auto;gap:10px}
+.join input{text-transform:uppercase}
+#msg{font-weight:700;color:#a81d14;font-size:15px}#msg:empty{display:none}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#scores{position:absolute;left:14px;top:14px;display:grid;gap:5px;margin:0;padding:0;list-style:none}
+#scores li{display:flex;align-items:center;gap:8px;background:var(--ice);border-radius:9px;padding:4px 10px 4px 5px;font-weight:700;font-size:15px;width:max-content}
+#scores i{width:20px;height:20px;border-radius:6px;background:var(--k)}
+#scores li.out{opacity:.6}
+#scores b{font-weight:800;min-width:1.2em;text-align:right}
+#feed{position:absolute;right:14px;top:74px;display:grid;gap:5px;justify-items:end;font-weight:700;font-size:15px}
+#feed div{background:var(--ink);color:#fff;border-radius:9px;padding:4px 10px}
+#tools{position:absolute;right:14px;top:14px;display:flex;gap:8px}
+#tools button{min-height:44px;padding:6px 14px;font-size:15px;box-shadow:0 4px 0 var(--edge)}
+#big{position:absolute;left:0;right:0;top:24%;text-align:center;font:400 clamp(38px,9vw,112px)/1 var(--display),Rubik,sans-serif;color:var(--ice);text-shadow:0 6px 0 var(--deep);padding:0 12px;overflow-wrap:anywhere}
+#big small{display:block;font:800 clamp(16px,2.4vw,24px)/1.3 Rubik,sans-serif;color:var(--ink);text-shadow:none;margin-top:14px}
+#big small:not(:empty)::before{content:none}
+#big.pop{animation:pop .3s}
+@keyframes pop{from{transform:scale(1.5);opacity:0}}
+#lobby{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(800px,calc(100% - 28px));grid-template-columns:auto 1fr;align-items:center;gap:12px 20px}
+#code{font:400 clamp(32px,6vw,50px)/1 var(--display),Rubik,sans-serif;letter-spacing:.04em}
+#lobby .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+#lobby .row span{font-weight:700}
+#lobby p{margin:0;grid-column:1/-1;font-size:15px}
+#bots button{min-width:48px;padding:6px}
+#bots{display:flex;gap:8px;align-items:center}
+#names{position:absolute;inset:0;overflow:hidden}
+#names div{position:absolute;left:0;top:0;font-weight:800;font-size:14px;white-space:nowrap;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;will-change:transform}
+#names .me{font-size:17px}
+#hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-weight:700;padding:0 14px}
+#hint span{display:inline-block;background:var(--ink);color:#fff;border-radius:10px;padding:7px 14px}
+#stick,#dash{position:absolute;border-radius:50%;display:none}
+#stick{width:120px;height:120px;background:#07323f3d;left:26px;bottom:34px}
+#stick i{position:absolute;left:32px;top:32px;width:56px;height:56px;border-radius:50%;background:var(--ice);box-shadow:0 5px 0 var(--edge)}
+#dash{width:104px;height:104px;right:26px;bottom:40px;background:var(--red);box-shadow:0 7px 0 var(--rededge);color:#fff;font-weight:800;font-size:18px;place-items:center}
+.touch.playing #stick{display:block}.touch.playing #dash{display:grid}
+.touch.playing #hint{bottom:170px}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #menu{width:100%;justify-content:space-between;padding:16px;gap:10px}
+ #menu p{display:none}
+ h1{font-size:clamp(44px,15vw,92px)}
+ #menu .slab{width:min(520px,100%);margin:0 auto 10px;padding:14px;gap:11px}
+ #lobby{grid-template-columns:1fr;text-align:center}#lobby .row{justify-content:center}
+ #scores{grid-template-columns:auto auto;top:74px}#feed{top:196px}#scores li{font-size:13px;padding:3px 8px 3px 4px}
+ .touch.playing #lobby p{display:none}
+ .touch.inlobby #stick{bottom:290px}.touch.inlobby #dash{bottom:296px}
+}
+@media(prefers-reduced-motion:reduce){#big.pop{animation:none}}
+#lobby{pointer-events:auto}#lobby #extra{grid-column:1/-1}#extra:empty{display:none}
+#more-games a{color:inherit;font-weight:700}

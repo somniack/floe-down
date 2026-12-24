@@ -1,4 +1,11 @@
-# Floe Down
+# Floe Down and friends
+
+A growing set of small multiplayer browser games that share one engine.
+
+- **[Floe Down](https://somniack.github.io/floe-down/)**: penguin sumo on a melting ice floe
+- **[Crumb Cup](https://somniack.github.io/floe-down/crumb-cup/)**: toy car racing across household tables
+
+## Floe Down
 
 A multiplayer party game for up to eight penguins on a melting ice floe. Slide into your friends, stay dry, and be first to 10 points.
 
@@ -12,4 +19,25 @@ A multiplayer party game for up to eight penguins on a melting ice floe. Slide i
 
 One player starts a game and shares the link or four-letter code. The game runs in the host's browser tab, and other players connect to it directly over WebRTC, so the host needs to keep that tab open.
 
-Everything is in `index.html`. To run it locally: `python3 -m http.server 8123`.
+## Crumb Cup
+
+Three laps, four tracks, up to eight cars. Race one track or the full cup.
+
+- Drive with WASD or the arrow keys, or point a touch stick or gamepad where you want to go.
+- Space (or Use) fires what you are carrying: Turbo, Marbles dropped behind you, or a homing Rubber band.
+- Drive off the table and you lose a few seconds. Table view and Chase view are on a button at the top.
+
+## How the code is laid out
+
+| Folder | What is in it |
+| --- | --- |
+| `shared/` | Everything games have in common: `net` (WebRTC), `session` (host, guest, solo, prediction), `world` (seats and events), `input`, `audio`, `stage` (three.js), `shell` (menu, lobby, scores) |
+| `floe/` | Floe Down: `world` (rules), `scene`, `penguins`, `main` |
+| `crumb-cup/` | Crumb Cup: `tracks` (data), `world` (rules), `cars`, `props`, `table`, `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads |
+
+**Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker.
+
+**Add a game:** make a folder with a world that extends `BaseWorld` and a `main.js` that creates a `Session`, then list it in `shared/games.js`.
+
+To run it locally: `python3 -m http.server 8123`. There is no build step.
