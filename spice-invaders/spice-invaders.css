@@ -1,0 +1,35 @@
+:root{--display:Bangers;--ink:#1b1430;--deep:#1b1430;--ice:#fffdf4;--edge:#1b1430;--red:#e8281e;--rededge:#1b1430;--field:#ffe98f;--back:#ffd84a}
+h1{font-size:clamp(60px,8.4vw,108px);line-height:.86;letter-spacing:.02em;text-shadow:5px 6px 0 var(--ink);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;transform:rotate(-3deg);transform-origin:0 100%}
+#menu p{text-shadow:none;color:var(--ink);background:#fffdf4;border:3px solid var(--ink);padding:5px 12px;width:max-content;max-width:100%;border-radius:4px}
+.slab,button{border:3px solid var(--ink)}
+.slab{box-shadow:7px 8px 0 var(--ink);border-radius:8px}
+button{border-radius:8px;box-shadow:3px 4px 0 var(--ink)}
+input{border:3px solid var(--ink);border-radius:8px}
+input::placeholder{color:#6a5a4a}
+.pick button{border-radius:8px}
+#scores li,#feed div,#hint span,#pos span{border:2px solid var(--ink);border-radius:6px}
+#map{display:none}
+#big{top:24%;letter-spacing:.03em;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:4px 5px 0 var(--ink)}
+#big small{-webkit-text-stroke:0;color:#fff;letter-spacing:0;text-shadow:0 2px 0 var(--ink),0 0 5px var(--ink),0 0 5px var(--ink)}
+#pos b{-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;letter-spacing:.03em}
+#names div{color:#fff;font-size:12px;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink),0 0 4px var(--ink)}
+#names .me{font-size:14px}
+body.kit #feed{top:74px}
+#guns{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;align-items:stretch;font-weight:800;font-size:14px;white-space:nowrap}
+#guns div{background:var(--ice);border:3px solid var(--ink);border-radius:8px;padding:4px 10px;display:grid;justify-items:center;line-height:1.2}
+#guns b{font:400 24px/1 var(--display);letter-spacing:.03em}
+#guns .g{background:var(--k);color:var(--t,var(--ink))}
+#guns .hp b{color:#e8281e;letter-spacing:.06em}
+#guns .low b{animation:pop .5s infinite alternate}
+#boss{position:absolute;left:50%;top:112px;transform:translateX(-50%);width:min(440px,60vw);text-align:center;font:400 24px/1.1 var(--display);letter-spacing:.03em;color:#fff;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+#boss i{display:block;height:14px;background:var(--ink);border:3px solid var(--ink);border-radius:7px;overflow:hidden;margin-top:3px}
+#boss i::after{content:'';display:block;height:100%;width:calc(var(--v)*100%);background:#ff3b5c}
+#extra{text-align:center}
+body.hinting:not(.touch) #guns{bottom:62px}
+.touch.playing #hint{bottom:14px;padding:0 170px;font-size:14px}
+@media(max-width:760px),(max-aspect-ratio:1/1){h1{font-size:clamp(64px,21vw,170px)}body.kit #feed{top:104px}body.kit #big{top:32%}#feed div:nth-last-child(n+3){display:none}
+ #boss{left:auto;right:12px;top:64px;transform:none;width:45vw;font-size:18px}#guns{bottom:176px;gap:4px;font-size:11px}#guns div{padding:3px 7px;border-width:2px}#guns b{font-size:19px}
+ .touch.playing #hint{right:136px;padding:0 0 0 14px;text-align:left}.touch.playing.inlobby #hint,.inlobby #guns{display:none}.touch.inlobby #stick{bottom:350px}.touch.inlobby #dash{bottom:356px}}
+@media(max-height:480px){.touch #guns{font-size:11px}.touch #guns div{padding:2px 7px;border-width:2px}.touch #guns b{font-size:18px}.touch #guns{bottom:6px}.touch.playing #hint{bottom:auto;top:62px;padding:0 250px}#boss{left:auto;right:14px;top:64px;transform:none;width:200px;font-size:18px}body.kit #feed{top:108px}.playing #pos span{display:none}}
+/* Wide screens have room beside the field, so the sauces stack up there. */
+@media(min-aspect-ratio:3/2) and (min-width:1000px){body:not(.touch) #guns{left:14px;bottom:16px!important;transform:none;flex-direction:column}body:not(.touch) #guns div{grid-template-columns:auto auto;gap:10px;align-items:center;justify-content:space-between;justify-items:start}}

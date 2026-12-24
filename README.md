@@ -9,6 +9,7 @@ A growing set of small multiplayer browser games that share one engine.
 - **[Dung Ho!](https://somniack.github.io/floe-down/dung-ho/)**: two teams of beetles rolling balls home across a garden
 - **[Putter Space](https://somniack.github.io/floe-down/putter-space/)**: gravity golf for hamsters among giant snack planets
 - **[Coop d'État](https://somniack.github.io/floe-down/coop-detat/)**: hens in hats blowing up a palace yard with ticking eggs
+- **[Spice Invaders](https://somniack.github.io/floe-down/spice-invaders/)**: flying condiments shooting down hot peppers together
 
 ## Floe Down
 
@@ -90,6 +91,17 @@ Five rounds in four palace yards, up to eight hens. Last one standing wins the r
 - Winning a round is worth 5, and every knockout is worth 2, from the wall too.
 - After 55 seconds the palace starts falling in from the outside.
 
+## Spice Invaders
+
+A team shoot 'em up for up to eight. Six levels from Mild to Inferno, each ending with a boss.
+
+- Fly with WASD, the arrow keys, a touch stick or a gamepad. Hold Space (or Fire, or the mouse button) to shoot.
+- Ketchup never runs out. Crates add mustard spray, wasabi lances, homing meatballs and chilli bombs, and everything you carry fires at once.
+- A second crate of the same sauce adds its ammo and ranks the weapon up, to rank 4.
+- Hotter levels multiply the ammo in every crate, from ×1 on Mild to ×5 on Inferno, and add shots to most weapons.
+- Out of hearts? Your ship floats in a bubble until a friend flies into it. The run ends when everyone is down.
+- The host can start at Mild, Hot or Volcanic. Enemies get tougher with more players.
+
 ## How the code is laid out
 
 | Folder | What is in it |
@@ -102,7 +114,8 @@ Five rounds in four palace yards, up to eight hens. Last one standing wins the r
 | `dung-ho/` | Dung Ho!: `world` (rules, ball physics, yards, bots), `garden`, `beetles`, `main` |
 | `putter-space/` | Putter Space: `courses` (data), `world` (gravity, rules, bots), `space`, `hamsters`, `main` |
 | `coop-detat/` | Coop d'État: `world` (grid, eggs, blasts, bots), `yard`, `hens`, `main` |
-| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État |
+| `spice-invaders/` | Spice Invaders: `world` (weapons, waves, bosses, bots), `ink` (comic-book drawing), `foes`, `ships`, `main` |
+| `tools/` | `node tools/check-tracks.mjs` races bots on every track and flags blocked roads. `node tools/check-knit.mjs` plays bot rounds of Knit Wits and checks balance. `node tools/check-oddbot.mjs` does the same for Odd Bot Out, and checks that shared data never gives a player away. `node tools/check-dungho.mjs` checks Dung Ho! `node tools/check-putter.mjs` fires thousands of shots at every golf hole. `node tools/check-coop.mjs` plays bot rounds of Coop d'État. `node tools/check-spice.mjs` plays bot runs of Spice Invaders |
 
 **Add a track:** add an entry to `crumb-cup/tracks.js`, then run the checker. Golf holes work the same way: edit `putter-space/courses.js` and run `check-putter`.
 

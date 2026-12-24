@@ -1,5 +1,5 @@
 // The palace yard: poster sunburst, floor, statues, crates, falling stone, pickups, eggs and blasts.
-import {T,scene,hemi,sun,mat,mesh,SP,O,C,canvasTex,puff,calm} from '../shared/stage.js';
+import {T,scene,hemi,sun,mat,mesh,SP,O,C,canvasTex,puff,calm,merge} from '../shared/stage.js';
 import {COLS,lerp,ease} from '../shared/util.js';
 import {GX,GZ,N,HX,HZ,FLAME,DROP,SPIRAL,cx,cz} from './world.js';
 const{sin,cos,PI,min,max,floor,abs}=Math;
@@ -15,7 +15,6 @@ const fl=new T.Mesh(new T.PlaneGeometry(GX,GZ).rotateX(-PI/2),mat('#fff',{map:fl
 /* flags between the towers at the back */
 const flags=[];for(let i=0;i<13;i++){const u=i/12,x=(u-.5)*2*(HX+1.2),y=2.75-sin(u*PI)*.75,m=mesh(new T.ConeGeometry(.3,.62,3).rotateX(PI),i%2?mat('#fff2d6'):teal,[x,y-.28,-HZ-1.9],[1,1,.12]);flags.push(m);scene.add(m)}{const p=Array.from({length:25},(_,i)=>new T.Vector3((i/24-.5)*2*(HX+1.2),2.78-sin(i/24*PI)*.75,-HZ-1.9));scene.add(new T.Line(new T.BufferGeometry().setFromPoints(p),new T.LineBasicMaterial({color:'#3a1a18'})))}
 /* statues of the old rooster on plinths, crates of ballots, and slabs of falling palace */
-const merge=(parts)=>{const pos=[],nor=[],col=[],idx=[];let o=0;for(const[g,c,p,s=[1,1,1],r=[0,0,0]]of parts){const m=new T.Matrix4().compose(new T.Vector3(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),new T.Vector3(...s)),q=g.clone().applyMatrix4(m),k=new T.Color(c),P=q.attributes.position;pos.push(...P.array);nor.push(...q.attributes.normal.array);for(let i=0;i<P.count;i++)col.push(k.r,k.g,k.b);const I=q.index?[...q.index.array]:[...Array(P.count).keys()];idx.push(...I.map(i=>i+o));o+=P.count}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);return g};
 const box=(w,h,d)=>new T.BoxGeometry(w,h,d),S8=new T.SphereGeometry(1,12,9);
 const statue=merge([[box(.92,.2,.92),'#fbe9c8',[0,.1,0]],[box(.74,.4,.74),'#e4c799',[0,.4,0]],[box(.88,.12,.88),'#fbe9c8',[0,.64,0]],[S8,'#f0ae2e',[0,.9,-.02],[.2,.2,.27]],[S8,'#f0ae2e',[0,1.16,.17],[.13,.18,.13]],[new T.ConeGeometry(.055,.17,6),'#fff2d6',[0,1.18,.36],[1,1,1],[PI/2,0,0]],...[0,1,2].map(i=>[S8,'#d3281f',[0,1.36-i*.03,.27-i*.1],[.045,.09,.07]]),[S8,'#d3281f',[0,1.05,.3],[.03,.07,.035]],[S8,'#b87412',[0,.98,-.3],[.27,.2,.06],[-.5,0,0]],[S8,'#e09a22',[0,.95,-.26],[.19,.15,.06],[-.5,0,0]],...[-1,1].map(i=>[S8,'#d8921c',[i*.19,.9,-.02],[.05,.12,.18]])]);
 const crate=merge([[box(.82,.72,.82),'#c98442',[0,.38,0]],...[-1,1].flatMap(a=>[-1,1].map(b=>[box(.14,.8,.14),'#8f5323',[a*.38,.4,b*.38]])),...[-1,1].flatMap(a=>[[box(.9,.1,.1),'#8f5323',[0,.74,a*.4]],[box(.1,.1,.9),'#8f5323',[a*.4,.74,0]],[box(.9,.1,.1),'#8f5323',[0,.07,a*.4]]]),[box(.42,.03,.12),'#3a1a18',[0,.755,0]],[box(.3,.26,.02),'#fff2d6',[.02,.72,0],,[-.25,.3,.08]]]);
