@@ -2,8 +2,8 @@
 import {$,COLS,CNAME,lerp,ease,mixRows,wrap,clamp} from '../shared/util.js';
 import {T,scene,cam,R,sun,calm,fit,portrait,vw,vh,puff,drawPuffs} from '../shared/stage.js';
 import {Session} from '../shared/session.js';
-import {initInput,isTouch,rawAim} from '../shared/input.js';
-import {steerer,onFloor,under} from '../shared/steer.js';
+import {initInput,isTouch,alt} from '../shared/input.js';
+import {steerer} from '../shared/steer.js';
 import {tone,hiss} from '../shared/audio.js';
 import {initShell,hooks,profile,say,big,hint,scores,lobby,hudKit,el} from '../shared/shell.js';
 import {World,unpack,readIn,ROUNDS,TIME,LAST,NEED,MODES} from './world.js';
@@ -14,19 +14,18 @@ import {band,BPM} from './beat.js';
 const{sin,cos,min,max,ceil,floor,random,PI,abs,hypot,atan2,tan}=Math,hex=PC.map(c=>'#'+c.getHexString()),inp={x:0,z:0,a:0,f:0,n:0};
 const game={id:'brushhour',inp,unpack,readIn,packIn:i=>[i.x,i.z,i.a,i.f,i.n],menuBots:7,soloBots:5,botNames:['Van Gone','Paintrick','Dabney','Hue Grant','Pablo','Splatrick','Matte','Rolla'],makeWorld(m){const w=new World();if(m==='menu'){w.demo=1;w.town(floor(random()*2))}return w}};
 const S=new Session(game,profile('bh.hat'),hooks(()=>{clearPainters();shots.clear();seenL.clear();fake=[]}));const shots=new Map(),seenL=new Set();let fake=[];
-initShell(S,{id:game.id,title:['Brush','Hour'],tagline:'Paint the town before they do.',optKey:'bh.hat',opts:KINDS,optLabel:'Animal',touch:'',
+initShell(S,{id:game.id,title:['Brush','Hour'],tagline:'Paint the town before they do.',optKey:'bh.hat',opts:KINDS,optLabel:'Animal',touch:'Paint',
  onPick(key,i){const p=S.W.P.find(p=>p.id===S.meId);if(S.mode!=='menu'||!p)return;if(key==='co'){const o=S.W.P.find(q=>q!==p&&q.co===i);if(o)o.co=p.co}p[key]=i},
  /* Teams are always even: a bot fills the gap. */
  onStart(){if(S.W.ph==='over')S.W.lobby();else{if(!S.W.mode&&S.W.P.length%2)S.addBots(1);S.W.start()}}});
-initInput({aim:true});const kit=hudKit(S,()=>S.W.next()),modeB=el('button',{}),bombB=el('div',{id:'bomb',textContent:'Bucket'}),cover=el('div',{id:'cover',hidden:true}),hurtE=el('div',{id:'hurt'}),mt=['Paint','Bucket'].map(n=>el('div',{},el('span',{textContent:n}),el('i',{},el('b')))),meters=el('div',{id:'meters',hidden:true},...mt);
+initInput({joystick:true});const kit=hudKit(S,()=>S.W.next()),modeB=el('button',{}),bombB=el('div',{id:'bomb',textContent:'Bucket'}),cover=el('div',{id:'cover',hidden:true}),hurtE=el('div',{id:'hurt'}),mt=['Paint','Bucket'].map(n=>el('div',{},el('span',{textContent:n}),el('i',{},el('b')))),meters=el('div',{id:'meters',hidden:true},...mt);
 $('extra').append(modeB);$('hud').prepend(hurtE);$('hud').append(cover,meters,bombB);modeB.onclick=()=>{modeB.blur();if(S.isHost&&S.W.ph==='lobby')S.W.setMode(S.W.mode?0:1)};bombB.addEventListener('pointerdown',e=>{e.preventDefault();inp.n++});kit.map.width=CW*3;kit.map.height=CH*3;
-/* ---------- input: move with one hand, aim with the other ---------- */
-let at=null,V0=null,wasAlt=false;const steer=steerer(24,26);
-/* The nearest rival close to angle a, for anyone aiming without a mouse. */
-function assist(a,w){let b=a,bd=w;if(V0&&at)for(const p of V0.P){if(p.tc===at.tc||p.dead>0)continue;const dx=p.x-at.x,dz=p.z-at.z,d=hypot(dx,dz);if(d>8)continue;const k=abs(wrap(atan2(dx,dz)-a));if(k<bd){bd=k;b=atan2(dx,dz)}}return b}
-function readInput(dt){const s=steer(dt,at),k=rawAim(),now=performance.now();let f=0,a=hypot(s.x,s.z)>.12?atan2(s.x,s.z):at?at.h:0;const mouse=()=>{const[u,v]=under(k.m.x,k.m.y);return atan2(u-at.x,v-at.z)};
- if(hypot(k.ax,k.az)>.28){const[x,z]=onFloor(at,k.ax,k.az);a=assist(atan2(x,z),.22);f=1}else if(k.m.f&&at){a=mouse();f=1}else if(s.b||k.fire){a=assist(a,.65);f=1}else if(at&&now-k.m.on<2500&&!isTouch())a=mouse();
- inp.x=Math.round(s.x*100)/100;inp.z=Math.round(s.z*100)/100;inp.a=Math.round(wrap(a)*100)/100;inp.f=f;if(k.alt&&!wasAlt)inp.n++;wasAlt=k.alt}
+/* ---------- input: one stick to run and point, one button to paint ---------- */
+let at=null,V0=null,wasAlt=false,face=null;const steer=steerer(30,30);
+/* The nearest rival close to angle a, so painting with one stick still hits people. */
+function assist(a,w){let b=a,bd=w;if(V0&&at)for(const p of V0.P){if(p.tc===at.tc||p.dead>0)continue;const dx=p.x-at.x,dz=p.z-at.z,d=hypot(dx,dz);if(d>8||ray(E.T,at.x,at.z,atan2(dx,dz),d)<d-.3)continue;const k=abs(wrap(atan2(dx,dz)-a));if(k<bd){bd=k;b=atan2(dx,dz)}}return b}
+function readInput(dt){const s=steer(dt,at),k=alt(),go=hypot(s.x,s.z)>.12;if(!at||at.dead>0||V0?.ph==='count')face=null;else if(go)face=atan2(s.x,s.z);else face??=at.h;
+ inp.x=Math.round(s.x*100)/100;inp.z=Math.round(s.z*100)/100;inp.f=s.b?1:0;inp.a=Math.round(wrap(assist(face??at?.h??0,go?.4:.6))*100)/100;if(k&&!wasAlt)inp.n++;wasAlt=k}
 /* ---------- this frame's state ---------- */
 let rows=0,gq=0;function view(dt){const w=S.W;if(S.mode!=='client')return{t:w.t,ph:w.ph,pt:w.pt,r:w.round,fi:w.fi,gen:w.gen,mode:w.mode,st:w.st,fo:w.fo?w.fo.tc:-1,P:w.P,S:w.S,L:w.L,I:w.I,B:w.B,G:[0,1,2].map(()=>{rows=(rows+1)%CH;return[rows,w.G.row(rows)]})};
  const{A,B,L,k}=S.window(),v={...L,t:performance.now()/1000+S.offset-.1,P:A.gen===L.gen?mixRows(A.P,B.P,k,3):L.P,B:L.B,G:[]};for(const u of S.buf)if(u.q>gq&&u.gen===L.gen){v.G.push(...u.G);gq=u.q}if(gq>L.q)gq=0;return v}
@@ -62,7 +61,7 @@ function hud(V){const on=S.playing,me=V.P.find(p=>p.id===S.meId),n=V.P.length,bo
  hurt=me&&live&&!(me.dead>0)?1-me.hp/100:0;hurtE.style.opacity=hurt*.9;
  lobby(S,{show:on&&(V.ph==='lobby'||V.ph==='over'),n,bots,ready:n>0,start:V.ph==='over'?'Back to lobby':'Start game',wait:'Practise your aim. The host starts the game.'});modeB.hidden=V.ph!=='lobby';modeB.textContent=MODES[V.mode];
  const w=[...tcs].sort((a,b)=>(V.P.find(p=>p.tc===b)?.got||0)-(V.P.find(p=>p.tc===a)?.got||0));kit.results(V.ph==='end'&&w.length?teamName(V)(w[0])+' takes '+TOWNS[V.fi].nm:'',on&&V.ph==='end'&&V.pt<14.6?[...V.P].sort((a,b)=>b.got-a.got||a.tm-b.tm||b.area-a.area).map(p=>({co:p.tc,nm:p.nm,me:p.id===S.meId,cells:[p.ko+(p.ko===1?' splat':' splats'),p.got+'%',p.score+(p.score===1?' pt':' pts')]})):null,V.r<ROUNDS?'Next town':'See the winner');
- const t=TIME-V.pt;hint(on&&live&&me&&V.r===1&&!(me.dead>0)?t<8?(touch?'Left thumb runs. Drag your right thumb to aim and shoot.':'Run with WASD. Aim with the mouse and hold the button to shoot.'):t<15?'You run faster and refill sooner on your own colour.':t<22?`Painting fills your bucket. ${touch?'Tap Bucket':'Press E or right-click'} to throw it.`:'':'')}
+ const t=TIME-V.pt;hint(on&&live&&me&&V.r===1&&!(me.dead>0)?t<8?(touch?'Left thumb runs. Hold Paint to shoot the way you face.':'Run with WASD, or drag the mouse like a joystick. Hold Space to paint.'):t<15?'You run faster and refill sooner on your own colour.':t<22?`Painting fills your bucket. ${touch?'Tap Bucket':'Press E'} to throw it.`:'':'')}
 /* ---------- frame loop ---------- */
 let shift=1,lob=0,T0=0,last=performance.now(),D=26;const look=new T.Vector3();
 function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=min(.1,(now-last)/1000);last=now;T0+=dt;readInput(dt);if(S.mode==='menu')inp.x=inp.z=inp.f=0;S.advance();if(S.mode==='client'&&!S.buf.length)return;

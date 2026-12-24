@@ -157,10 +157,10 @@ One to eight bellhops leave exploding silver cloches round a hotel. Last one sta
 
 Three blank white towns, 80 seconds each. Whoever covers the most ground scores that percentage, and the best total wins. Play as two teams or everyone for themselves (the host picks in the lobby).
 
-- Run with WASD or the arrows. Aim with the mouse and hold the button to shoot. Without a mouse, hold Space to shoot the way you face. On a phone, the left thumb runs and the right thumb aims and shoots. A gamepad uses both sticks.
+- One joystick: run with WASD, the arrows, a left-button mouse drag or your left thumb, and you face where you run. Hold Space (or the Paint button) to paint that way. Shots bend a little towards a rival who is nearly in line.
 - You run faster and refill sooner on your own colour, and wade through anyone else's.
 - Three hits splat a rival, who bursts into your colour and is back in three seconds.
-- Painting fills your bucket. Throw it with E or right-click for one enormous splat.
+- Painting fills your bucket. Throw it with E or the Bucket button for one enormous splat.
 - Pick-ups: triple sprayer, fire hose and paint balloons.
 - Primer Park has a fountain that sprays the colour of whoever shot it last. Sweeper Square has two street sweepers that clean up paint and painters.
 - For the last 20 seconds nobody runs out of paint.
