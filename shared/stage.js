@@ -1,6 +1,7 @@
 // The three.js stage: renderer, lights, materials, puffs of stuff and name labels.
 import * as T from 'three';
 import {$} from './util.js';
+import {Quality} from './quality.js';
 export {T};
 export const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const R=new T.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
@@ -11,7 +12,14 @@ export const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.75,...o})
 export const mesh=(g,m,p,s,r)=>{const o=new T.Mesh(g,m);p&&o.position.set(...p);s&&o.scale.set(...s);r&&o.rotation.set(...r);o.castShadow=true;return o};
 export const SP=new T.SphereGeometry(1,22,16),O=new T.Object3D(),C=new T.Color(),V3=new T.Vector3();
 export let vw=0,vh=0;
-export function fit(){if(innerWidth===vw&&innerHeight===vh)return;vw=innerWidth;vh=innerHeight;R.setSize(vw,vh,false);cam.aspect=vw/vh;cam.updateProjectionMatrix()}
+/* Sharpness and shadows follow what this computer can manage. The answer is kept for the next game in this tab. */
+const KEY='floe-quality',Q=new Quality(Math.min(devicePixelRatio,2),(()=>{try{return JSON.parse(sessionStorage.getItem(KEY))}catch{}})());let was=0;
+function draw(){const{pr,sh}=Q.level,n=sh>1?2048:1024;R.setPixelRatio(pr);if(!R.shadowMap.enabled)return;if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);sun.shadow.map?.dispose();sun.shadow.map=null}
+ if(sun.castShadow!==sh>0&&(sh<1||sun.off)){sun.off=sh<1;sun.castShadow=sh>0}}
+export const quality=Q;
+/* Every game calls this once a frame, just before it draws. */
+export function fit(){const now=performance.now(),dt=now-was;if(!was)draw();if(was&&dt>3&&!document.hidden&&Q.frame(dt)){draw();try{sessionStorage.setItem(KEY,JSON.stringify(Q.state))}catch{}}was=now;
+ if(innerWidth===vw&&innerHeight===vh)return;vw=innerWidth;vh=innerHeight;R.setSize(vw,vh,false);cam.aspect=vw/vh;cam.updateProjectionMatrix()}
 export const portrait=()=>vw/vh<1||vw<=760;
 /* particles */
 const NP=420,cloud=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial({emissive:'#666'}),NP),pp=Array.from({length:NP},()=>({l:0}));cloud.frustumCulled=false;cloud.setColorAt(0,C.set('#fff'));scene.add(cloud);let pi=0;

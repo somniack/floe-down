@@ -12,7 +12,14 @@ const q=new URLSearchParams(location.search),phone=q.get('phone')||ROOT+'phone/'
 const hub=window.floeHub=new Hub(makeNet('floetv-')),clip=g=>'clips/'+g.id,list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 let S=null,room=null,last=-1,now=-1,frame=null,since=0,tries=0,news='',newsTo=0,lastEv=0;
 /* ---------- the table ---------- */
-const cards=L.map((g,i)=>{const v=el('video',{src:clip(g)+'.mp4',poster:clip(g)+'.jpg',muted:true,loop:true,autoplay:true,playsInline:true}),b=el('b',{textContent:g.name}),c=el('button',{type:'button',className:'card'},el('div',{className:'pic'},v),b,el('i',{textContent:'Just played',hidden:true}));b.style.fontFamily=`"${g.tv.font}",Rubik,sans-serif`;c.onclick=()=>{audio();if(now<0&&S?.W.ph==='lobby')S.W.choose(i)};$('grid').append(c);return c});
+const cards=L.map((g,i)=>{const v=el('video',{poster:clip(g)+'.jpg',preload:'none',muted:true,loop:true,playsInline:true}),b=el('b',{textContent:g.name}),c=el('button',{type:'button',className:'card'},el('div',{className:'pic'},v),b,el('i',{textContent:'Just played',hidden:true}));b.style.fontFamily=`"${g.tv.font}",Rubik,sans-serif`;c.onclick=()=>{audio();if(now<0&&S?.W.ph==='lobby')S.W.choose(i)};$('grid').append(c);return c});
+/* Pictures first, then the clips come alive one after another. If the connection or the computer is struggling, the rest stay pictures. */
+const nap=ms=>new Promise(r=>setTimeout(r,ms)),reel=cards.map(c=>c.querySelector('video')),playing=()=>reel.forEach(v=>{if(v.src)v.play().catch(()=>{})});let slow=0,beat=0;
+(function pulse(t){if(!document.hidden&&t-beat<1000)slow+=(t-beat-slow)*.05;beat=t;requestAnimationFrame(pulse)})(0);
+async function roll(){if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r,{once:true}));if(navigator.connection?.saveData)return;await nap(500);
+ for(const[i,v]of reel.entries()){while(now>=0||document.hidden)await nap(500);if(slow>50)return;
+  const t=performance.now(),ok=await new Promise(r=>{v.addEventListener('canplaythrough',()=>r(true),{once:true});v.addEventListener('error',()=>r(false),{once:true});setTimeout(r,8000,false);v.preload='auto';v.src=clip(L[i])+'.mp4'});
+  if(now<0)v.play().catch(()=>{});if(!ok||performance.now()-t>4000)return;await nap(120)}}
 /* Some lettering is much wider than the rest, so shrink any name that does not fit its card. */
 const fit=()=>cards.forEach(c=>{const b=c.children[1];b.style.fontSize='';const r=document.createRange();r.selectNodeContents(b);const k=(c.clientWidth-innerWidth*.02)/r.getBoundingClientRect().width;if(k<1)b.style.fontSize=`calc(var(--u)*${(1.95*k*.98).toFixed(3)})`});document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit);
 const dark=c=>{const[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);return .3*r+.59*g+.11*b<.52};
@@ -38,12 +45,12 @@ const tv={menu:true,name:'Join in',opts:[],optLabel:'',go(){},label:()=>'',put(p
 async function menu(msg){now=-1;hub.game='';if(msg){news=msg;newsTo=performance.now()+6000}
  S={W:new Wall(L.length),hooks:{say(){}},addBots(){},dropBot:()=>false};S.pads=new Pads(S,tv);lastEv=0;litWas=-2;const p=S.pads;
  room=await hub.host('',{join:(a,h)=>p.join(a,h),input:(a,m)=>p.input(a,m),leave:a=>p.leave(a)});room.start();
- cards.forEach((c,i)=>{c.lastChild.hidden=i!==last;c.querySelector('video').play().catch(()=>{})});$('wall').hidden=false}
+ cards.forEach((c,i)=>{c.lastChild.hidden=i!==last;});playing();$('wall').hidden=false}
 /* ---------- a game on the big screen ---------- */
 function load(){frame?.remove();const g=L[now];frame=el('iframe',{src:ROOT+g.path+'?tv'+(q.has('phone')?'&phone='+encodeURIComponent(phone):''),allow:'autoplay; fullscreen; screen-wake-lock',title:g.name});$('stage').replaceChildren(frame);$('stage').hidden=false;since=performance.now()}
 function open(i){now=i;tries=0;const g=L[i],c=$('cover'),v=c.firstElementChild;v.src=clip(g)+'.mp4';v.play().catch(()=>{});c.children[1].textContent=g.name;c.children[1].style.fontFamily=`"${g.tv.font}",Rubik,sans-serif`;c.children[2].textContent='Get ready';c.className='';c.hidden=false;
  const r=cards[i].firstElementChild.getBoundingClientRect();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)c.animate([{clipPath:`inset(${r.top}px ${innerWidth-r.right}px ${innerHeight-r.bottom}px ${r.left}px round 12px)`},{clipPath:'inset(0 0 0 0 round 0)'}],{duration:480,easing:'cubic-bezier(.5,0,.2,1)'});
- hub.game=g.id;setTimeout(()=>{if(now!==i)return;$('wall').hidden=true;cards.forEach(c=>c.querySelector('video').pause());load()},500)}
+ hub.game=g.id;setTimeout(()=>{if(now!==i)return;$('wall').hidden=true;reel.forEach(v=>v.pause());load()},500)}
 function uncover(){const c=$('cover');last=now;c.classList.add('gone');setTimeout(()=>{if(c.classList.contains('gone')){c.hidden=true;c.firstElementChild.pause()}},550)}
 function home(msg){if(now<0)return;hub.cur=null;const f=frame;frame=null;if(f){f.src='about:blank';setTimeout(()=>f.remove(),50)}$('stage').hidden=true;$('cover').hidden=true;menu(typeof msg==='string'?msg:'')}
 hub.home=()=>setTimeout(home);
@@ -66,3 +73,4 @@ async function start(){const A='ABCDEFGHJKMNPQRSTUVWXYZ',had=location.hash.slice
  await menu();const i=L.findIndex(g=>g.id===q.get('play'));if(i>=0)S.W.choose(i);draw()}
 start();
 Object.defineProperty(window,'__tv',{value:{hub,home,get S(){return S},get now(){return now}}});
+roll();
