@@ -62,7 +62,7 @@ audio();for(const t of['pointerdown','keydown'])addEventListener(t,audio);addEve
 async function start(){const A='ABCDEFGHJKMNPQRSTUVWXYZ',had=location.hash.slice(1).toUpperCase();$('how').textContent=how='Setting the table…';
  for(let n=0;;n++){const code=n<5&&/^[A-Z]{4}$/.test(had)?had:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
   try{await hub.open(code);break}catch(e){$('how').textContent=how=e?.type==='unavailable-id'?'Setting the table…':'Can’t reach the internet. Trying again…';await new Promise(r=>setTimeout(r,1500))}}
- history.replaceState(null,'',location.pathname+location.search+'#'+hub.code);$('code').textContent=hub.code;$('url').textContent='or go to '+phone.replace(/^https?:\/\/|\/$/g,'');qr($('qr'),phone+'#'+hub.code).catch(()=>$('qr').remove());
+ history.replaceState(null,'',location.pathname+location.search+'#'+hub.code);$('code').textContent=hub.code;$('url').textContent=('or go to '+phone.replace(/^https?:\/\/|\/$/g,'')).replaceAll('/','/\u200b');qr($('qr'),phone+'#'+hub.code).catch(()=>$('qr').remove());
  await menu();const i=L.findIndex(g=>g.id===q.get('play'));if(i>=0)S.W.choose(i);draw()}
 start();
 Object.defineProperty(window,'__tv',{value:{hub,home,get S(){return S},get now(){return now}}});

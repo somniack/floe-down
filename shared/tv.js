@@ -11,7 +11,7 @@ export const steps=(S,next)=>({go(){const w=S.W;w.ph==='lobby'?w.start():w.ph===
 export function initTv(S,tv){S.tvCfg=tv;const b=el('button',{type:'button',textContent:'Play on a TV'}),solo=$('solo'),duo=el('div',{className:'duo'});solo.before(duo);duo.append(solo,b);b.onclick=()=>location.href=ROOT+'tv/?play='+S.game.id;
  /* Inside the menu page, the menu holds the phones. */
  try{S.hub=parent!==window&&parent.floeHub||null}catch{S.hub=null}
- const pic=el('canvas',{ariaLabel:'QR code to join'}),code=el('b'),who=el('ul'),line=el('p'),card=el('div',{id:'tv',hidden:true},pic,el('div',{},el('h2',{textContent:'Scan to play'}),el('p',{id:'tvurl'}),code,who,line));$('hud').append(card);$('tvurl').textContent=base.replace(/^https?:\/\/|\/$/g,'')+', code';let was='',key='';
+ const pic=el('canvas',{ariaLabel:'QR code to join'}),code=el('b'),who=el('ul'),line=el('p'),card=el('div',{id:'tv',hidden:true},pic,el('div',{},el('h2',{textContent:'Scan to play'}),el('p',{id:'tvurl'}),code,who,line));$('hud').append(card);$('tvurl').textContent=base.replace(/^https?:\/\/|\/$/g,'').replaceAll('/','/\u200b')+', code';let was='',key='';
  /* Keep the big screen awake while a game is up. */
  let lock=null;const wake=async()=>{try{if(S.tv&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}};document.addEventListener('visibilitychange',wake);
  if(q.has('tv')){audio();for(const t of['pointerdown','keydown'])addEventListener(t,audio);const go=()=>S.W?S.hostTv(S.hub?.code||had):setTimeout(go,30);setTimeout(go)} // After the game has shown its menu.
