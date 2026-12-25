@@ -104,4 +104,5 @@ body.kit #feed{top:196px}
 .tv #tools{opacity:0}.tv #tools:hover,.tv #tools:focus-within{opacity:1}
 .tv #names div,.tv #names .me{font-size:1.5vw}.tv #scores{left:1.4vw;top:2.4vh;gap:.45vw}.tv #scores li{font-size:1.5vw;border-radius:.6vw;padding:.25vw .8vw .25vw .4vw}.tv #scores i{width:1.5vw;height:1.5vw}
 .tv #pos span,.tv #feed{font-size:1.4vw}.tv #feed{top:3vh}.tv #big small{font-size:2.4vw}.tv #results{width:46vw;font-size:1.5vw}.tv #results h2{font-size:3vw}
+.tv.open #big{left:26vw}
 .tv #stick,.tv #dash{display:none!important}

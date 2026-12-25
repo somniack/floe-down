@@ -6,6 +6,9 @@ import {initInput,raw,isTouch} from '../shared/input.js';
 import {tone,hiss,engine} from '../shared/audio.js';
 import {el,initShell,hooks,profile,say,big,hint,scores,lobby,hudKit} from '../shared/shell.js';
 import {TRACKS} from './tracks.js';
+import {initTv,steps} from '../shared/tv.js';
+import {onFloor} from '../shared/steer.js';
+import {crowd,folk} from '../shared/crowd.js';
 import {World,unpack,stepCar,LAPS,ITEMS} from './world.js';
 import {CARS,drawCars,clearCars} from './cars.js';
 import {buildTable,drawMarks,aimSun,itemM,marbleM,bandM,ballM} from './table.js';
@@ -20,6 +23,10 @@ function clearThings(){for(const m of things){for(const v of m.values())scene.re
 initShell(S,{id:game.id,title:['Crumb','Cup'],tagline:'Toy cars, big tables. Three laps, and mind the edge.',optKey:'cc.car',opts:CARS,optLabel:'Car',touch:'Use',
  onPick(key,i){const p=S.W.P.find(p=>p.id===S.meId);if(S.mode!=='menu'||!p)return;if(key==='co'){const o=S.W.P.find(q=>q!==p&&q.co===i);if(o)o.co=p.co}p[key]=i},
  onStart(){if(S.W.ph==='over')S.W.lobby();else S.W.start()}});
+const flow=steps(S,()=>S.W.race+1<S.W.cup.length?'Next: '+TRACKS[(S.W.ti+1)%TRACKS.length].name:'See the champion'),tv=initTv(S,{name:'Crumb Cup',opts:CARS,optLabel:'Car',aim:onFloor,go:flow.go,label:()=>S.W.ph==='lobby'?'Start the cup':flow.label(),
+ /* The stick points where to go on the table, and the car turns itself that way. */
+ put(p,k){const m=hypot(k.x,k.z),n=(p.i.n|0)+k.n;if(m<.2)return{s:0,g:0,n};const d=wrap(atan2(k.x,k.z)-p.h);return{s:clamp(-d*2.4,-1,1),g:abs(d)>2.5?.35:min(1,m*1.15),n}},
+ view(p){const w=S.W,play=w.ph==='play',N=w.T.N;return{act:ITEMS[p.it]||'Use',ready:play&&!!p.it&&!p.st,score:p.score,note:p.fin?`You finished ${ORD(p.place)}!`:w.ph==='lobby'?'Free drive. Point the stick where you want to go.':play&&w.race===0&&p.prog<N?'Point the stick where you want to go, and mind the edge.':'',stats:play&&!p.fin?[[ORD(w.order().indexOf(p)+1),''],['Lap',clamp(floor(p.prog/N)+1,1,LAPS)+' of '+LAPS]]:[]}}});
 initInput();
 /* game-only controls */
 let chase=store.get('cc.cam')==='1';const camB=el('button',{id:'cam'});const camT=()=>camB.textContent=chase?'Chase view':'Table view';camT();camB.onclick=()=>{chase=!chase;store.set('cc.cam',chase?1:0);camT();camB.blur()};$('tools').prepend(camB);
@@ -39,16 +46,16 @@ function view(dt){const W=S.W;
 
 /* ---------- events to effects ---------- */
 let shake=0,goAt=0;const near=(x,z)=>hypot(x-look.x,z-look.z)<22;
-function fx(e,V){const[,k,a,b,c]=e,q=!S.playing,nm=i=>V.P.find(p=>p.id===i)?.nm||'Someone',here=!q&&near(a,b);
+function fx(e,V){const[,k,a,b,c]=e,q=!S.playing,nm=i=>V.P.find(p=>p.id===i)?.nm||'Someone',here=!q&&(S.tv||near(a,b));
  if(k==='b'){puff(a,.5,b,5,K.dust,3,.14);if(here){tone(210+random()*60,80,.09,min(.3,.05+c*.02),'triangle');shake=max(shake,min(.35,c*.025))}}
  else if(k==='k'){if(here){tone(1500+random()*300,900,.05,min(.25,.05+c*.02),'triangle')}}
- else if(k==='o'){puff(a,.5,b,12,'#ffd23f',4,.16);if(here){tone(700,180,.45,.2,'sawtooth')}}
- else if(k==='d'){if(here)tone(620,120,.6,.18);if(!q&&V.ph==='play')say(nm(c)+' drove off the edge')}
+ else if(k==='o'){S.buzz(c,300);puff(a,.5,b,12,'#ffd23f',4,.16);if(here){tone(700,180,.45,.2,'sawtooth')}}
+ else if(k==='d'){S.buzz(c,300);if(here)tone(620,120,.6,.18);if(!q&&V.ph==='play')say(nm(c)+' drove off the edge')}
  else if(k==='s'){if(here)tone(180,60,.3,.3)}
- else if(k==='p'){puff(a,.6,b,10,'#ffc21f',3.5);if(!q&&c===S.meId){tone(620,930,.09,.15,'triangle');tone(930,1400,.12,.14,'triangle',.08)}}
+ else if(k==='p'){S.buzz(c,40);puff(a,.6,b,10,'#ffc21f',3.5);if(!q&&c===S.meId){tone(620,930,.09,.15,'triangle');tone(930,1400,.12,.14,'triangle',.08)}}
  else if(k==='t'){if(here)hiss(300,2200,.6,.25,1)}else if(k==='f'){if(here)tone(300,1200,.12,.2,'square')}else if(k==='m'){if(here)for(let i=0;i<4;i++)tone(1700+random()*700,1200,.04,.09,'triangle',i*.05)}
  else if(k==='g'){goAt=performance.now();if(!q)tone(880,880,.4,.22,'triangle')}
- else if(k==='l'&&!q&&V.ph!=='lobby'){say(nm(a)+' finished '+ORD(b));if(a===S.meId)[523,659,784,1047].forEach((f,i)=>tone(f,f,.22,.16,'triangle',i*.1))}}
+ else if(k==='l'&&!q&&(S.buzz(a,200),1)&&V.ph!=='lobby'){say(nm(a)+' finished '+ORD(b));if(a===S.meId)[523,659,784,1047].forEach((f,i)=>tone(f,f,.22,.16,'triangle',i*.1))}}
 const ORD=n=>n+(['th','st','nd','rd'][n%10*(n<10||n>20)]||'th');
 
 /* ---------- race screens ---------- */
@@ -60,29 +67,29 @@ function hud(V,ord){const g=S.playing,me=V.P.find(p=>p.id===S.meId),n=V.P.length
  scores(race?ord.map(p=>({co:p.co,nm:p.nm,val:V.races>1?p.score:'',dim:!!p.fin,me:p.id===S.meId})):[]);
  let a='',b='';if(g){if(V.ph==='count'){a=V.pt>3?t.name:String(Math.ceil(V.pt));b=V.races>1?`Race ${V.race+1} of ${V.races}, ${LAPS} laps`:LAPS+' laps'}else if(V.ph==='play'&&performance.now()-goAt<800)a='Go!';else if(V.ph==='play'&&me?.fin){a=ORD(me.place);b=V.pt?`Race ends in ${Math.ceil(V.pt)}`:''}else if(V.ph==='over'){const w=[...V.P].sort((a,b)=>b.score-a.score)[0];a=w?w.nm:'';b=w?`wins the Crumb Cup with ${w.score} points`:''}}
  if(big(a,b)&&V.ph==='count'&&V.pt<=3&&a!==cnt)tone(440,440,.12,.2,'triangle');cnt=a;
- const run=race&&me&&!me.fin;kit.badge(run?ORD(ord.indexOf(me)+1):'',run?`Lap ${clamp(floor(me.prog/t.N)+1,1,LAPS)} of ${LAPS}`:'');
- map.hidden=!g;if(g)minimap(V);kit.item(run?ITEMS[me.it]:'','Use',touch);
- const L=g&&(V.ph==='lobby'||V.ph==='over');lobby(S,{show:L,n,bots,start:V.ph==='over'?'Back to lobby':'Start race',wait:`Free drive on ${t.name}. The host starts the race.`});if(L)picks.forEach((b,i)=>b.setAttribute('aria-pressed',i===V.sel));
+ const run=race&&me&&!me.fin;if(S.tv)kit.badge(race?`Lap ${clamp(floor((ord.find(p=>!p.fin)||ord[0]).prog/t.N)+1,1,LAPS)} of ${LAPS}`:'',V.races>1?`${t.name}, ${V.race+1} of ${V.races}`:t.name);else kit.badge(run?ORD(ord.indexOf(me)+1):'',run?`Lap ${clamp(floor(me.prog/t.N)+1,1,LAPS)} of ${LAPS}`:'');
+ map.hidden=!g||S.tv;if(g&&!S.tv)minimap(V);kit.item(run?ITEMS[me.it]:'','Use',touch);
+ tv.update(V.ph==='lobby'||V.ph==='over');const L=g&&(V.ph==='lobby'||V.ph==='over');lobby(S,{show:L,n,bots,start:V.ph==='over'?'Back to lobby':'Start race',wait:`Free drive on ${t.name}. The host starts the race.`});if(L)picks.forEach((b,i)=>b.setAttribute('aria-pressed',i===V.sel));
  const ended=g&&V.ph==='end',last=V.race+1>=V.races;kit.results(t.name,ended?[...V.P].sort((a,b)=>a.place-b.place).map(p=>({co:p.co,nm:p.nm,me:p.id===S.meId,cells:[p.fin?p.fin.toFixed(2)+' s':'Did not finish','+'+p.got,...(V.races>1?[p.score+' pts']:[])]})):null,!last?'Next: '+TRACKS[(V.ti+1)%TRACKS.length].name:V.races>1?'See the champion':'Back to lobby');
  const early=(V.ph==='play'&&V.race===0&&performance.now()-goAt<6500)||V.ph==='lobby';let h='';
  if(g&&me&&!ended&&V.ph!=='over'){if(V.ph==='play'&&me.it&&me.prog<t.N)h=touch?`Tap ${ITEMS[me.it]} to use it.`:'';else if(early&&V.ph==='play')h=touch?'Point the stick where you want to go.':'Up to drive, left and right to steer, down to brake.'}hint(h)}
 
 /* ---------- frame loop ---------- */
-let K=null,built=-1,shift=1,lob=0,T0=0,last=performance.now(),zoom=1,eng=engine();const look=new T.Vector3(),cp=new T.Vector3(0,20,20);
+let far=0,K=null,built=-1,shift=1,lob=0,T0=0,last=performance.now(),zoom=1,eng=engine();const look=new T.Vector3(),cp=new T.Vector3(0,20,20);
 function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=min(.1,(now-last)/1000);last=now;T0+=dt;readInput();S.advance();if(S.mode==='client'&&!S.buf.length)return;
  const V=view(dt);if(V.ti!==built){built=V.ti;K=buildTable(TRACKS[built]);clearThings();cp.y=99}while(S.events.length)fx(S.events.shift(),V);fit();
  const menu=!S.playing,port=portrait(),ord=[...V.P].sort((a,b)=>(a.fin?a.place:99)-(b.fin?b.place:99)||b.prog-a.prog),me=V.P.find(p=>p.id===S.meId),f=(menu?ord[0]:me)||ord[0]||{x:0,z:0,vx:0,vz:0,h:0,y:0};if(me)myH=me.h;
  shift=lerp(shift,menu?1:0,ease(4,dt));lob=lerp(lob,!menu&&(V.ph==='lobby'||V.ph==='over')?1:0,ease(4,dt));
- const cut=cp.y===99||hypot(f.x-look.x,f.z-look.z)>16,ch=chase&&!menu,ah=ch?0:menu?.1:.42,tx=f.x+f.vx*ah,tz=f.z+f.vz*ah;look.x=cut?tx:lerp(look.x,tx,ease(ch?14:4.5,dt));look.z=cut?tz:lerp(look.z,tz,ease(ch?14:4.5,dt));look.y=0;
- zoom=lerp(zoom,port?1.25:1,ease(3,dt));let yaw=PI,el_=.98,D=(30+hypot(f.vx,f.vz)*.25)*zoom;if(ch){yaw=f.h;el_=.44;D=9.5*zoom}if(menu){yaw=T0*.07+2.6;el_=.46;D=port?25:19}
+ const all=S.tv&&crowd(V.ph==='end'||V.ph==='count'&&V.pt>2.6?[]:folk(V.P,p=>!p.fin&&!p.st),{e:1.05,hx:41,hz:24.5,pad:6,lo:32}),cut=cp.y===99||!all&&hypot(f.x-look.x,f.z-look.z)>16,ch=chase&&!menu&&!S.tv,ah=ch?0:menu?.1:.42,tx=all?all.x:f.x+f.vx*ah,tz=all?all.z:f.z+f.vz*ah;look.x=cut?tx:lerp(look.x,tx,ease(ch?14:4.5,dt));look.z=cut?tz:lerp(look.z,tz,ease(ch?14:4.5,dt));look.y=0;
+ zoom=lerp(zoom,port?1.25:1,ease(3,dt));let yaw=PI,el_=.98,D=(30+hypot(f.vx,f.vz)*.25)*zoom;if(ch){yaw=f.h;el_=.44;D=9.5*zoom}if(all){el_=1.05;far=D=lerp(far||all.D,all.D,ease(all.D>far?3:1.4,dt))}if(menu){yaw=T0*.07+2.6;el_=.46;D=port?25:19}
  camYaw=cut||menu?yaw:camYaw+wrap(yaw-camYaw)*ease(ch?4.5:6,dt);
  const cx=look.x-sin(camYaw)*D*cos(el_),cz=look.z-cos(camYaw)*D*cos(el_),cy=D*sin(el_),r=cut?1:ch?ease(12,dt):ease(9,dt);cp.set(lerp(cp.x,cx,r),lerp(cp.y,cy,r),lerp(cp.z,cz,r));
  shake=max(0,shake-dt*1.6);const q=calm?0:shake*shake*2;cam.position.set(cp.x+(random()-.5)*q,cp.y+(random()-.5)*q,cp.z+(random()-.5)*q);cam.lookAt(look.x+(ch?sin(camYaw)*3:0),ch?.6:0,look.z+(ch?cos(camYaw)*3:0));
- cam.setViewOffset(vw,vh,port?0:-shift*vw*.19,(port?shift*vh*.2:0)+lob*vh*.12-(ch?vh*.06:0),vw,vh);cam.updateMatrixWorld();aimSun(K,look.x,look.z);
+ cam.setViewOffset(vw,vh,S.tv?-lob*vw*.13:port?0:-shift*vw*.19,(port?shift*vh*.2:0)+(S.tv?0:lob*vh*.12)-(ch?vh*.06:0),vw,vh);cam.updateMatrixWorld();aimSun(K,look.x,look.z);
  drawCars(V.P,dt,T0,{meId:S.meId,menu,night:!!K.night,dust:K.dust,steer:inp.s,chase});drawMarks(V.P,dt);
  const t=TRACKS[V.ti],I=[];t.items.forEach((u,i)=>[-1,1].forEach((l,j)=>{if(V.I[i*2+j]!=='1')return;const s=t.S[floor(u*t.N)];I.push({id:i*2+j,x:s.x+s.tz*l*1.05,z:s.z-s.tx*l*1.05})}));
  sync(things[0],I,itemM,(v,o)=>{v.position.set(o.x,.75+.12*sin(T0*3+o.id),o.z);v.rotation.set(.4,T0*1.6+o.id,.3)});sync(things[1],V.D,marbleM,(v,o)=>v.position.set(o.x,0,o.z));sync(things[2],V.S,bandM,(v,o)=>{v.position.set(o.x,.5,o.z);v.rotation.y=o.h});
  sync(things[3],V.B.filter(b=>b.x<90),ballM,(v,o)=>{const dx=o.x-(v.lx??o.x),dz=o.z-(v.lz??o.z),d=hypot(dx,dz);v.lx=o.x;v.lz=o.z;v.position.set(o.x,1.15,o.z);if(d>1e-4&&d<3)v.rotateOnWorldAxis(new T.Vector3(dz/d,0,-dx/d),d/1.15)});
- drawPuffs(dt);hud(V,ord);eng.set(me?min(1,hypot(me.vx,me.vz)/16):0,!menu&&!!me&&!me.st&&V.ph!=='end'&&V.ph!=='over');R.render(scene,cam)}
+ drawPuffs(dt);hud(V,ord);eng.set(me?min(1,hypot(me.vx,me.vz)/16):S.tv?min(1,max(0,...V.P.filter(p=>!p.bot).map(p=>hypot(p.vx,p.vz)))/16):0,!menu&&(S.tv||!!me&&!me.st)&&V.ph!=='end'&&V.ph!=='over');R.render(scene,cam)}
 document.fonts?.load('72px Shrikhand').catch(()=>{}).finally(()=>{S.menu();frame()});
 Object.defineProperty(window,'__fd',{value:{S,inp}});

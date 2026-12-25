@@ -1,0 +1,12 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Solo play</title>
+<style>body{margin:0;background:#222;overflow:hidden}iframe{position:absolute;width:1280px;height:720px;border:0;transform-origin:0 0;transform:scale(.25)}</style>
+<script type="module">
+// Opens games as a single player against bots, starts a match, and holds a key. ?games=crumb-cup,knit-wits
+// Read window.report: each game should be in play with no errors, and the player should have moved.
+const wait=ms=>new Promise(r=>setTimeout(r,ms));window.report={};
+new URLSearchParams(location.search).get('games').split(',').forEach(async(g,i)=>{const f=document.createElement('iframe'),log=report[g]={errors:[]};f.src=`/${g}/`;f.style.left=i%4*320+'px';f.style.top=(i>>2)*180+'px';document.body.append(f);await new Promise(r=>f.onload=r);const w=f.contentWindow,d=f.contentDocument;
+ w.addEventListener('error',e=>log.errors.push(e.message));w.addEventListener('unhandledrejection',e=>log.errors.push(String(e.reason)));
+ for(let k=0;k<100&&!w.__fd?.S;k++)await wait(100);await wait(1500);const S=w.__fd.S;d.getElementById('solo').click();await wait(1500);log.lobby=S.W?.ph;if(S.W?.ph==='lobby')d.getElementById('start')?.click();
+ for(let k=0;k<120&&S.W?.ph!=='play';k++)await wait(100);const p=S.W.P[0],at=()=>JSON.stringify([p.x,p.z,p.h]),a=at();w.dispatchEvent(new w.KeyboardEvent('keydown',{code:'KeyD',key:'d',bubbles:true}));w.dispatchEvent(new w.KeyboardEvent('keydown',{code:'KeyW',key:'w',bubbles:true}));await wait(2500);
+ Object.assign(log,{ph:S.W.ph,n:S.W.P.length,moved:a!==at(),tv:d.body.classList.contains('tv'),done:1})});
+</script>

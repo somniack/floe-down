@@ -1,0 +1,12 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Record menu clips</title>
+<style>body{margin:0;background:#222;overflow:hidden}iframe{position:absolute;width:1280px;height:720px;border:0;transform-origin:0 0;transform:scale(.5)}</style>
+<script type="module">
+// Films a few seconds of a game for the TV menu, played by pretend phones and bots. ?games=knit-wits:3:4:14 means 3 phones, 4 bots, and filming 14 s into the round.
+// Each film is posted to ?to= as <game>.webm. window.done lists what was sent.
+const q=new URLSearchParams(location.search),wait=ms=>new Promise(r=>setTimeout(r,ms));window.done=[];
+q.get('games').split(',').forEach(async(spec,i)=>{const[g,n,bots,at]=spec.split(':'),f=document.createElement('iframe');f.src=`/${g}/?tv`;f.style.left=i%2*640+'px';f.style.top=(i>>1)*360+'px';document.body.append(f);await new Promise(r=>f.onload=r);
+ const w=f.contentWindow,load=u=>new Promise(r=>{w.__got=r;const s=w.document.createElement('script');s.type='module';s.textContent=`import*as m from'${u}';window.__got(m)`;w.document.body.append(s)});
+ try{const T=await load('/tools/try-phones.js'),R=await load('/tools/try-robot.js');while(!T.S()?.code)await wait(100);await T.join(...['Ana','Ben','Cy','Dee'].slice(0,+n));T.S().addBots(+bots);R.start(T,+n);await T.press(0,'go');while(T.S().W.ph!=='play')await wait(100);await wait(at*1000);
+  const m=new MediaRecorder(w.document.getElementById('c').captureStream(30),{mimeType:'video/webm;codecs=vp9',videoBitsPerSecond:9e6}),c=[];m.ondataavailable=e=>c.push(e.data);m.start();await wait(5400);await new Promise(r=>{m.onstop=r;m.stop()});
+  const r=await fetch(q.get('to')+g+'.webm',{method:'POST',body:new Blob(c)});done.push(g+' '+r.status);f.remove()}catch(e){done.push(g+' '+e.message)}});
+</script>

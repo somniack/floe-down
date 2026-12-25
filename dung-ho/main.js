@@ -5,6 +5,9 @@ import {Session} from '../shared/session.js';
 import {initInput,raw,isTouch} from '../shared/input.js';
 import {tone,hiss} from '../shared/audio.js';
 import {initShell,hooks,profile,say,big,hint,scores,lobby,hudKit,el} from '../shared/shell.js';
+import {initTv,steps} from '../shared/tv.js';
+import {onFloor} from '../shared/steer.js';
+import {crowd} from '../shared/crowd.js';
 import {World,unpack,drive,fence,shove,roll,worth,homeX,YARDS,TEAMS,ROUNDS,TIME,X2,Z2,HOLE,DASH_CD} from './world.js';
 import {setYard,waveFlags,boing,wobble} from './garden.js';
 import {HORNS,drawBeetles,drawBalls,clearAll} from './beetles.js';
@@ -15,6 +18,8 @@ const game={id:'dungho',inp,unpack,menuBots:5,soloBots:5,botNames:['Rolf','Pushk
 const S=new Session(game,profile('dh.horn'),hooks(()=>{clearAll();near.clear();S0()}));let wasT=-1;function S0(){wasT=-1}
 initShell(S,{id:game.id,title:['Dung','Ho!'],tagline:'Roll it bigger. Get it home. Ram anyone in the way.',optKey:'dh.horn',opts:HORNS,optLabel:'Horn',touch:'Ram',
  onPick(key,i){const p=S.W.P.find(p=>p.id===S.meId);if(S.mode!=='menu'||!p)return;if(key==='co'){const o=S.W.P.find(q=>q!==p&&q.co===i);if(o)o.co=p.co}p[key]=i},onStart(){if(S.W.ph==='over')S.W.lobby();else S.W.start()}});
+const tv=initTv(S,{name:'Dung Ho!',opts:HORNS,optLabel:'Horn',aim:onFloor,...steps(S,()=>S.W.round<ROUNDS?'Next round':'See the winners'),
+ view(p){const w=S.W,play=w.ph==='play',t=TEAMS[p.tm];return{act:'Ram',ready:!(p.cd>0||p.stun>0),score:w.tot[p.tm]+w.pts[p.tm],note:p.stun>0&&play?'Flipped! Back on your feet in a moment.':`You’re with the ${t.nm}. Roll balls ${p.tm?'right':'left'}, into the ${t.co===6?'orange':'blue'} burrow.`,stats:play?[['Rolled in',p.got],['Flips',p.flips]]:[]}}});
 initInput();const kit=hudKit(S,()=>S.W.next()),mix=el('button',{textContent:'Mix up the teams'});$('extra').append(mix);mix.onclick=()=>{mix.blur();if(S.isHost)S.W.mix()};
 let wasB=false;function readInput(){const k=raw(),x=k.kx||k.x,z=k.kz||k.z,m=max(1,hypot(x,z));inp.x=Math.round(x/m*100)/100;inp.z=Math.round(z/m*100)/100;if(k.b&&!wasB)inp.n++;wasB=k.b}
 /* What to draw this frame. Guests run their own beetle, and any ball it is touching, ahead of the host. */
@@ -28,8 +33,8 @@ function view(dt){const w=S.W;if(S.mode!=='client')return{ph:w.ph,pt:w.pt,r:w.ro
 /* ---------- events ---------- */
 let shake=0,goAt=0,lastBank=null;
 function fx(e,V){const[,k,a,b,c,d,f]=e,q=!S.playing,P=i=>V.P.find(p=>p.id===i),nm=i=>P(i)?.nm||'Someone',me=P(S.meId);
- if(k==='b'){const x=homeX(a);puff(x,.6,0,min(34,10+b*2),f?'#ffe14d':'#a4693a',5,.26,2.2);puff(x,1,0,14,TC[a],4,.2,2.4);if(!q){const n=min(7,2+ceil(b/2)),up=me?.tm===a;for(let i=0;i<n;i++){const F=(up?330:294)*2**([0,4,7,12,16,19,24][i]/12);tone(F,F,.16,up?.17:.09,'triangle',i*.055)}shake=max(shake,min(.55,.12+b/24));if(c)say(`${nm(c)} ${P(c)?.tm===a?'rolled in':'gave away'} ${b}${f?' in gold':''}`)}}
- else if(k==='x'){puff(c,.8,d,14,'#ffe14d',4,.15,1.6);if(!q){tone(560,140,.22,.13,'square');if(a===S.meId||b===S.meId){tone(150,60,.18,.28);shake=max(shake,.45)}if(b&&b!==a)say(nm(b)+' flipped '+nm(a))}}
+ if(k==='b'){if(c)S.buzz(c,60);const x=homeX(a);puff(x,.6,0,min(34,10+b*2),f?'#ffe14d':'#a4693a',5,.26,2.2);puff(x,1,0,14,TC[a],4,.2,2.4);if(!q){const n=min(7,2+ceil(b/2)),up=me?.tm===a;for(let i=0;i<n;i++){const F=(up?330:294)*2**([0,4,7,12,16,19,24][i]/12);tone(F,F,.16,up?.17:.09,'triangle',i*.055)}shake=max(shake,min(.55,.12+b/24));if(c)say(`${nm(c)} ${P(c)?.tm===a?'rolled in':'gave away'} ${b}${f?' in gold':''}`)}}
+ else if(k==='x'){S.buzz(a,350);if(b&&b!==a)S.buzz(b,90);puff(c,.8,d,14,'#ffe14d',4,.15,1.6);if(!q){tone(560,140,.22,.13,'square');if(a===S.meId||b===S.meId){tone(150,60,.18,.28);shake=max(shake,.45)}if(b&&b!==a)say(nm(b)+' flipped '+nm(a))}}
  else if(k==='k'){puff(a,.5,b,8,'#a4693a',3,.2,1);if(!q)tone(200/(.6+c*.4),70,.14,.17)}
  else if(k==='d'){if(!q&&a===S.meId)hiss(900,3200,.16,.13,1.2)}
  else if(k==='m'){boing(a,b);if(!q)tone(210,520,.16,.08,'triangle')}
@@ -45,8 +50,8 @@ function hud(V){const g=S.playing,me=V.P.find(p=>p.id===S.meId),n=V.P.length,bot
  scores(run?TEAMS.map((t,i)=>({co:t.co,nm:t.nm+(me?.tm===i?' (you)':''),val:V.tot[i]+V.pts[i],me:me?.tm===i})):[]);kit.badge(g&&V.ph==='play'?floor(s/60)+':'+String(s%60).padStart(2,'0'):'',`Round ${V.r} of ${ROUNDS}`);
  let a='',b='';if(g){if(V.ph==='count'){a=String(max(1,s));b=me?`${YARDS[V.yi].nm}. You are with the ${TEAMS[me.tm].nm}: roll balls ${me.tm?'right':'left'}.`:''}else if(V.ph==='play'){if(now-goAt<800)a='Roll!';else if(s<=5&&s>0)a=String(s)}else if(V.ph==='over'){a=vs(...V.tot)+'!';const top=[...V.P].sort((a,b)=>b.all-a.all)[0];b=`${V.tot[0]} to ${V.tot[1]}. ${top?.all?`Best roller: ${top.nm}, ${top.all} points`:''}`}}
  if(big(a,b)&&/^\d$/.test(a))tone(V.ph==='count'?330:523,V.ph==='count'?330:523,.12,.2,'triangle');
- kit.map.hidden=!g||V.ph==='end';if(!kit.map.hidden)mini(V);$('dash').classList.toggle('idle',!me||me.cd>0||me.stun>0);
- lobby(S,{show:g&&(V.ph==='lobby'||V.ph==='over'),n,bots,ready:n>1,start:V.ph==='over'?'Back to lobby':'Start game',wait:'Practise rolling. The host starts the game.'});mix.hidden=V.ph!=='lobby';
+ kit.map.hidden=!g||S.tv||V.ph==='end';if(!kit.map.hidden)mini(V);$('dash').classList.toggle('idle',!me||me.cd>0||me.stun>0);
+ tv.update(V.ph==='lobby'||V.ph==='over');lobby(S,{show:g&&(V.ph==='lobby'||V.ph==='over'),n,bots,ready:n>1,start:V.ph==='over'?'Back to lobby':'Start game',wait:'Practise rolling. The host starts the game.'});mix.hidden=V.ph!=='lobby';
  kit.results(`${vs(...V.pts)}${V.pts[0]===V.pts[1]?'':' the round'}: ${V.pts[0]} to ${V.pts[1]}`,g&&V.ph==='end'?[...V.P].sort((a,b)=>b.got-a.got||b.flips-a.flips).map(p=>({co:TEAMS[p.tm].co,nm:p.nm,me:p.id===S.meId,cells:[p.flips+(p.flips===1?' flip':' flips'),p.got+' pts']})):null,V.r<ROUNDS?'Next round':'See the winners');
  const t=TIME-V.pt;hint(g&&V.ph==='play'&&V.r===1&&me?t<7?`Push balls into your ${TEAMS[me.tm].co===6?'orange':'blue'} burrow. They grow as they roll, and big ones score more.`:t<14?`${touch?'Tap Ram':'Press Space'} to charge: flip a rival, or shoot a ball.`:t<20?'Mud makes balls grow fast. Puddles wash them away.':'':'')}
 
@@ -56,8 +61,8 @@ let shift=1,lob=0,T0=0,last=performance.now();const look=new T.Vector3(),cv={};
 function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=min(.1,(now-last)/1000);last=now;T0+=dt;readInput();if(S.mode==='menu')inp.x=inp.z=0;S.advance();if(S.mode==='client'&&!S.buf.length)return;
  const V=view(dt);setYard(V.yi);while(S.events.length)fx(S.events.shift(),V);fit();const menu=!S.playing,port=portrait(),me=menu?null:V.P.find(p=>p.id===S.meId);shift=lerp(shift,menu?1:0,ease(4,dt));lob=lerp(lob,!menu&&(V.ph==='lobby'||V.ph==='over')?1:0,ease(4,dt));
  const wide=V.ph==='end'||V.ph==='count'&&V.pt>1.8,kx=port?14:7.5,tx=me&&!wide?clamp(me.x+(port?sin(me.h)*2:0),-kx,kx):0,tz=me&&!wide?clamp(me.z*.7,-6,port?7:5):menu?1:0;look.x=lerp(look.x,tx,ease(4,dt));look.z=lerp(look.z,tz,ease(4,dt));
- const D0=menu?(port?46:38):wide?(port?62:50):port?43:41,e0=menu?.42:.86,y0=menu?sin(T0*.09)*.35:0;for(const[k,q]of[['D',D0],['e',e0],['y',y0]])cv[k]=lerp(cv[k]??q,q,ease(3,dt));
- shake=max(0,shake-dt*1.6);const q=calm?0:shake*shake*1.6,c=cos(cv.e)*cv.D;cam.position.set(look.x+sin(cv.y)*c+(random()-.5)*q,cv.D*sin(cv.e)+(random()-.5)*q,look.z+cos(cv.y)*c);cam.lookAt(look.x,menu?1:0,look.z);cam.setViewOffset(vw,vh,port?0:-shift*vw*.17,(port?shift*vh*.24-(1-shift)*vh*.06:0)+lob*vh*.1,vw,vh);cam.updateMatrixWorld();
+ const D0=menu?(port?46:38):wide?(port?62:50):port?43:41,e0=menu?.42:.86,y0=menu?sin(T0*.09)*.35:0;const tvD=S.tv&&crowd([],{e:e0,hx:X2+1.2,hz:Z2+.8}).D;for(const[k,q]of[['D',tvD||D0],['e',e0],['y',y0]])cv[k]=lerp(cv[k]??q,q,ease(3,dt));
+ shake=max(0,shake-dt*1.6);const q=calm?0:shake*shake*1.6,c=cos(cv.e)*cv.D;cam.position.set(look.x+sin(cv.y)*c+(random()-.5)*q,cv.D*sin(cv.e)+(random()-.5)*q,look.z+cos(cv.y)*c);cam.lookAt(look.x,menu?1:0,look.z);cam.setViewOffset(vw,vh,S.tv?-lob*vw*.13:port?0:-shift*vw*.17,(port?shift*vh*.24-(1-shift)*vh*.06:0)+(S.tv?0:lob*vh*.1),vw,vh);cam.updateMatrixWorld();
  if(sun.shadow.camera.right!==28){Object.assign(sun.shadow.camera,{left:-28,right:28,top:24,bottom:-24,far:90});sun.shadow.camera.updateProjectionMatrix()}sun.position.set(look.x-14,30,look.z+14);sun.target.position.set(look.x,0,look.z);
  waveFlags(T0);wobble(dt);drawBeetles(V.P,dt,T0,{meId:S.meId,menu});drawBalls(V.B,dt,T0,menu||V.ph==='end');ring.visible=!!me;if(me)ring.position.set(me.x,.06,me.z);drawPuffs(dt);hud(V);R.render(scene,cam)}
 S.menu();frame();

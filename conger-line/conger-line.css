@@ -17,3 +17,4 @@ body.kit #feed{top:236px}
 #results td{white-space:nowrap}
 @media(max-width:760px),(max-aspect-ratio:1/1){h1{font-size:clamp(58px,19vw,140px)}#map{width:112px;height:112px}body.kit #feed{top:196px}body.kit #big{top:30%}#results td{padding:6px 3px;font-size:13px}.touch.inlobby #stick{bottom:290px}}
 @media(max-height:480px){#map{width:104px;height:104px;top:66px}body.kit #feed{top:176px}body.kit #scores li:nth-child(n+5):not(.me){display:none}#pos b{font-size:32px}#pos span,#scores li{font-size:12px}#big{font-size:52px}.touch.playing #hint{bottom:12px}#hint{font-size:13px}}
+.tv #names .v{font-size:2vw}

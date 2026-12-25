@@ -13,3 +13,5 @@ body.kit #feed{top:76px;right:76px}
 #results td{white-space:nowrap}
 @media(max-width:760px),(max-aspect-ratio:1/1){h1{font-size:clamp(80px,29vw,190px)}#map{height:230px;width:40px}body.kit #feed{top:300px;right:14px}body.kit #big{top:26%}.touch.inlobby #stick{bottom:350px}.touch.inlobby #dash{bottom:356px}.touch.inlobby #butt{bottom:342px}#results td{padding:6px 3px;font-size:13px}}
 @media(max-height:480px){#map{height:190px;width:34px;top:66px}body.kit #scores li:nth-child(n+5):not(.me){display:none}#pos b{font-size:34px}#pos span{font-size:12px}#scores li{font-size:13px}.touch.playing #hint{bottom:14px}#hint{font-size:13px}}
+/* On a TV: a name tag at the top of everyone's strip. */
+.strip{position:absolute;display:flex;flex-direction:column;align-items:center;gap:.35vw;padding-top:1.4vh}.strip b{font:400 2vw/1.15 var(--display);background:var(--k);color:#fff;text-shadow:0 0 .3vw var(--ink),0 0 .3vw var(--ink);border:.22vw solid var(--ice);border-radius:.8vw;padding:.1vw .9vw}.strip span:not(:empty){background:var(--ink);color:#fff;font-weight:700;font-size:1.35vw;border-radius:.5vw;padding:.1vw .7vw}

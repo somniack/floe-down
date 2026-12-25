@@ -9,13 +9,12 @@ h1{font-weight:800;font-size:calc(var(--u)*4.4);line-height:1}
 #how{font-size:calc(var(--u)*1.8);margin-top:calc(var(--u)*.7)}
 #clock{font-weight:800;font-size:calc(var(--u)*7.6);line-height:1;font-variant-numeric:tabular-nums;color:var(--pick)}
 #table{display:grid;grid-template-columns:1fr calc(var(--u)*19);gap:calc(var(--u)*2);min-height:0}
-#grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:calc(var(--u)*1.6)}
-.card{border:0;padding:calc(var(--u)*.6);border-radius:calc(var(--u)*1.1);background:#fff;color:var(--ink);font:inherit;text-align:left;display:flex;flex-direction:column;box-shadow:0 calc(var(--u)*.6) 0 var(--deep);transition:transform .16s,opacity .3s;cursor:pointer;position:relative}
-.pic{border-radius:calc(var(--u)*.7);overflow:hidden;aspect-ratio:16/9;background:var(--deep)}
-.pic video{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.22)}
-.card b{font-weight:400;font-size:calc(var(--u)*2.15);line-height:1.15;margin:calc(var(--u)*.65) calc(var(--u)*.3) calc(var(--u)*.2);white-space:nowrap}
-.card p{font-weight:500;font-size:calc(var(--u)*1.3);line-height:1.25;margin:0 calc(var(--u)*.3)}
-.card i{position:absolute;right:calc(var(--u)*1.1);top:calc(var(--u)*1.1);font-style:normal;font-size:calc(var(--u)*1.1);background:var(--ink);color:#fff;border-radius:99px;padding:.15em .7em}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:calc(var(--u)*1.1) calc(var(--u)*1.2)}
+.card{border:0;padding:0;border-radius:calc(var(--u)*.9);background:var(--deep);color:var(--ink);font:inherit;text-align:left;box-shadow:0 calc(var(--u)*.45) 0 var(--deep);transition:transform .16s,opacity .3s;cursor:pointer;position:relative;overflow:hidden}
+.pic,.pic video{position:absolute;inset:0;width:100%;height:100%}
+.pic video{object-fit:cover;transform:scale(1.22)}
+.card b{position:absolute;left:0;bottom:0;max-width:100%;background:#fff;border-radius:0 calc(var(--u)*.9) 0 0;font-weight:400;font-size:calc(var(--u)*1.95);line-height:1.15;padding:calc(var(--u)*.35) calc(var(--u)*.9) calc(var(--u)*.3) calc(var(--u)*.7);white-space:nowrap}
+.card i{position:absolute;right:calc(var(--u)*.6);bottom:calc(var(--u)*3.3);font-style:normal;font-size:calc(var(--u)*1.1);background:var(--ink);color:#fff;border-radius:99px;padding:.15em .7em}
 .card.lit{outline:calc(var(--u)*.7) solid var(--pick);transform:scale(1.03)}
 .settled .card:not(.lit){opacity:.45}
 .card:focus-visible{outline:calc(var(--u)*.4) solid #fff;outline-offset:calc(var(--u)*.3)}

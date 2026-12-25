@@ -23,11 +23,11 @@ A growing set of small multiplayer browser games that share one engine.
 
 **[Open the TV menu](https://somniack.github.io/floe-down/tv/)** on a computer and put that screen on the TV. Everyone scans the code once and stays connected all evening. Each player steers a counter onto the game they want and presses Vote; the game with the most votes opens, and ties are drawn at random. The first person to join starts each match and can go back to the menu with "All games".
 
-Eight games work this way: Floe Down, Odd Bot Out, Putter Space, Coop d'État, Spice Invaders, Sprout of Order, Boom Service and Kung Food. **Play on a TV** in any of them opens the menu with that game already chosen. Hold the phone sideways for the most room.
+All sixteen games work this way. Most show the whole map, or a camera that keeps everyone in view. Butte Heads gives each climber their own part of the screen. **Play on a TV** in any of them opens the menu with that game already chosen. Hold the phone sideways for the most room.
 
 To add a game to the menu, give it a `tv` entry in `shared/games.js` and a short clip in `tv/clips/`.
 
-To try a game without a phone, see `tools/try-phones.js`.
+To try a game without a phone, see `tools/try-phones.js`. `tools/try-matches.html` plays whole matches with pretend phones, `tools/try-solo.html` checks play without a TV, and `tools/record-clips.html` films the menu clips.
 
 ## Floe Down
 

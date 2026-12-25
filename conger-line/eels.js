@@ -32,7 +32,7 @@ export function drawEels(P,B,dt,t,beat,{meId,menu}){const n=[0,0,0,0,0,0];let bi
   shine(p.x,p.z,5,K[p.co],p.id===meId?.75:.5);
   p.line.forEach((k,i)=>{p.tr.at(spot(i),p.x,p.z,o);const q=step(beat,i+2);put(LOTS[k],n[k]++,o.x,.1+q.y,o.z,i===p.line.length-1?1.05+v.bump*.5:1.05,0,o.h||0,q.r);shine(o.x,o.z,2.5,K[p.co],.8)});
   if(p.dash>0)puff(p.x,.5,p.z,2,COLS[p.co],2,.18,.8);if(out&&random()<dt*14)puff(p.x,1.5,p.z,1,'#ffe14d',1.6,.12,.8);
-  putLabel(v.lab,p,p.id===meId,menu,p.x,2.15,p.z);const L=p.line.length;putLabel(v.tag,{nm:L?String(worth(p.line)):''},false,menu||!L,p.x,innerHeight<480?4.1:3.05,p.z);v.tag.className='v'}
+  putLabel(v.lab,p,p.id===meId,menu,p.x,2.15,p.z);const L=p.line.length;putLabel(v.tag,{nm:L?String(worth(p.line)):''},false,menu||!L,p.x,innerHeight<480||document.body.classList.contains('tv')?4.6:3.05,p.z);v.tag.className='v'}
  for(const[k,v]of all)if(!seen.has(k)){gone(v);all.delete(k)}
  const live=new Set();for(const b of B){live.add(b.id);let a=born.get(b.id);if(a===undefined)born.set(b.id,a=t);const g=min(1,(t-a)*4),q=step(beat+b.id*.13,0);put(LOTS[b.k],n[b.k]++,b.x,.15+q.y*.8+(b.k===5?.25:0),b.z,(b.k===5?1.35:.92)*g,0,sin(t*.6+b.id)*1.2+(b.k===5?t*2:0),q.r*.5);shine(b.x,b.z,b.k===5?4.5:1.9,b.k===5?GO:WH,b.k===5?.9:.4);if(b.k===5&&random()<dt*10)puff(b.x,1,b.z,1,'#fff0a0',1,.08,1.2)}for(const id of born.keys())if(!live.has(id))born.delete(id);
  LOTS.forEach((m,k)=>{m.count=n[k];m.instanceMatrix.needsUpdate=true});bodyM.count=bi;bodyM.instanceMatrix.needsUpdate=true;bodyM.instanceColor.needsUpdate=true;glow.count=gi;glow.instanceMatrix.needsUpdate=true;glow.instanceColor.needsUpdate=true;O.rotation.set(0,0,0);O.scale.setScalar(1)}

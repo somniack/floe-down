@@ -3,9 +3,11 @@ import {$,COLS,clamp,lerp,ease,mixRows,wrap} from '../shared/util.js';
 import {T,scene,cam,R,sun,calm,fit,portrait,vw,vh,puff,drawPuffs,V3} from '../shared/stage.js';
 import {Session} from '../shared/session.js';
 import {initInput,isTouch} from '../shared/input.js';
-import {steerer} from '../shared/steer.js';
+import {steerer,onFloor} from '../shared/steer.js';
 import {tone,hiss} from '../shared/audio.js';
 import {initShell,hooks,profile,say,big,hint,scores,lobby,hudKit,el} from '../shared/shell.js';
+import {initTv,steps} from '../shared/tv.js';
+import {crowd,folk} from '../shared/crowd.js';
 import {World,unpack,readIn,ROUNDS,TIME,LAST} from './world.js';
 import {FLOORS,RIM,CLAM,LMAX,Trail,swim,worth} from './swim.js';
 import {setClub,drawClub,clamPop,LOOK} from './club.js';
@@ -16,6 +18,8 @@ const game={id:'congerline',inp,unpack,readIn,packIn:i=>[i.x,i.z,i.n],menuBots:6
 const S=new Session(game,profile('cl.hat'),hooks(()=>{clearEels();trails.clear()}));
 initShell(S,{id:game.id,title:['Conger','Line'],tagline:'Grow your line. Cut into theirs. Cash in at the clam.',optKey:'cl.hat',opts:HATS,optLabel:'Style',touch:'Dash',
  onPick(key,i){const p=S.W.P.find(p=>p.id===S.meId);if(S.mode!=='menu'||!p)return;if(key==='co'){const o=S.W.P.find(q=>q!==p&&q.co===i);if(o)o.co=p.co}p[key]=i},onStart(){if(S.W.ph==='over')S.W.lobby();else S.W.start()}});
+const tv=initTv(S,{name:'Conger Line',opts:HATS,optLabel:'Style',aim:onFloor,...steps(S,()=>S.W.round<ROUNDS?'Next song':'See the winner'),
+ view(p){const w=S.W,play=w.ph==='play',n=p.line.length;return{act:'Dash',ready:!(p.cd>0||p.stun>0),score:p.score+(w.ph==='over'?0:p.got),note:p.stun>0?'Ouch! Watch the lines.':n>=LMAX?'Your line is full. Get to the clam!':w.ph==='lobby'||w.round===1&&w.ph!=='end'&&w.ph!=='over'?'Pick up dancers, then swim to the glowing clam. Dash through a line to cut it.':'',stats:play?[['Line',n],['Worth',n?worth(p.line):0],...w.pt<=LAST?[['Double points','']]:[]]:[]}}});
 initInput({joystick:true});const kit=hudKit(S,()=>S.W.next()),arrow=el('div',{id:'arrow',hidden:true},el('i'),el('b',{textContent:'Clam'}));$('hud').append(arrow);
 let wasB=false,at=null;const steer=steerer();
 function readInput(dt){const{x,z,b}=steer(dt,at),k={b};
@@ -30,10 +34,10 @@ let wSeen=0;function view(dt){const w=S.W;if(S.mode!=='client')return{t:w.t,ph:w
 
 /* ---------- events ---------- */
 let shake=0,goAt=0,lastAt=-1e9,cash=null;function fx(e,V){const[,k,a,b,c]=e,q=!S.playing,P=i=>V.P.find(p=>p.id===i),nm=i=>P(i)?.nm||'Someone',me=S.meId;
- if(k==='p'){if(!q&&a===me){const f=392*2**([0,2,4,7,9,12,14,16,19,21][min(9,(c-1)%10)]/12);tone(f,f*1.01,.1,.13,'triangle');if(b===5){tone(1568,1568,.25,.12);say('Golden seahorse! Counts as three')}}}
- else if(k==='b'){const s=FLOORS[V.fi].spots[V.ck],p=P(a);clamPop();puff(s[0],1.5,s[1],min(60,14+c*3),COLS[p?.co||0],7,.26,3.2);puff(s[0],1.5,s[1],16,'#fff2b8',5,.2,3);if(!q){for(let i=0;i<min(8,3+c/2);i++){const f=523*2**([0,4,7,12,16,19,24,28][i]/12);tone(f,f,.18,a===me?.15:.05,'triangle',i*.055)}if(a===me){cash={v:b,at:performance.now()};shake=max(shake,min(.5,c/30))}else if(c>=10)say(`${nm(a)} cashed in ${c} dancers for ${b}`)}}
- else if(k==='c'){const p=P(a);if(p)puff(p.x,.8,p.z,16,'#ffffff',6,.2,1.6);if(!q){if(a===me||b===me){shake=.5;tone(200,70,.2,.24,'square');tone(1200,500,.12,.12,'triangle');say(a===me?`You cut ${c} off ${nm(b)}`:`${nm(a)} cut ${c} off your line`)}}}
- else if(k==='x'){const p=P(a);if(p)puff(p.x,.8,p.z,18,COLS[p.co],6,.24,1.8);if(!q&&a===me){shake=.65;tone(260,50,.45,.25,'sawtooth');say(c?`You hit ${nm(b)} and lost ${c}`:'Ouch! Watch the lines')}else if(!q&&b===me&&c)say(`${nm(a)} crashed into you and dropped ${c}`)}
+ if(k==='p'){S.buzz(a,20);if(!q&&a===me){const f=392*2**([0,2,4,7,9,12,14,16,19,21][min(9,(c-1)%10)]/12);tone(f,f*1.01,.1,.13,'triangle');if(b===5){tone(1568,1568,.25,.12);say('Golden seahorse! Counts as three')}}}
+ else if(k==='b'){S.buzz(a,120);const s=FLOORS[V.fi].spots[V.ck],p=P(a);clamPop();puff(s[0],1.5,s[1],min(60,14+c*3),COLS[p?.co||0],7,.26,3.2);puff(s[0],1.5,s[1],16,'#fff2b8',5,.2,3);if(!q){for(let i=0;i<min(8,3+c/2);i++){const f=523*2**([0,4,7,12,16,19,24,28][i]/12);tone(f,f,.18,a===me?.15:.05,'triangle',i*.055)}if(a===me){cash={v:b,at:performance.now()};shake=max(shake,min(.5,c/30))}else if(c>=10)say(`${nm(a)} cashed in ${c} dancers for ${b}`)}}
+ else if(k==='c'){S.buzz(a,90);S.buzz(b,250);const p=P(a);if(p)puff(p.x,.8,p.z,16,'#ffffff',6,.2,1.6);if(!q){if(a===me||b===me){shake=.5;tone(200,70,.2,.24,'square');tone(1200,500,.12,.12,'triangle');say(a===me?`You cut ${c} off ${nm(b)}`:`${nm(a)} cut ${c} off your line`)}}}
+ else if(k==='x'){S.buzz(a,350);const p=P(a);if(p)puff(p.x,.8,p.z,18,COLS[p.co],6,.24,1.8);if(!q&&a===me){shake=.65;tone(260,50,.45,.25,'sawtooth');say(c?`You hit ${nm(b)} and lost ${c}`:'Ouch! Watch the lines')}else if(!q&&b===me&&c)say(`${nm(a)} crashed into you and dropped ${c}`)}
  else if(k==='k'){if(!q&&(a===me||b===me)){shake=.35;tone(180,80,.16,.2,'square')}}
  else if(k==='d'){if(!q&&a===me&&S.mode!=='client')hiss(600,2800,.18,.13,1.2)}
  else if(k==='h'){puff(a,.5,b,16,'#ff9d5a',4,.2,2);if(!q&&P(me)&&hypot(P(me).x-a,P(me).z-b)<5)tone(180,720,.3,.14)}
@@ -50,16 +54,17 @@ function hud(V){const on=S.playing,me=V.P.find(p=>p.id===S.meId),n=V.P.length,bo
  scores(run?[...V.P].sort((a,b)=>val(b)-val(a)||a.id-b.id).map(p=>({co:p.co,nm:p.nm,val:val(p),me:p.id===S.meId})):[]);kit.badge(on&&V.ph==='play'?floor(s/60)+':'+String(s%60).padStart(2,'0'):'',V.pt<=LAST?'Last song: double points':`${FLOORS[V.fi].nm}, ${V.r} of ${ROUNDS}`);
  let a='',b='';if(on){if(V.ph==='count'){a=String(max(1,s));b=FLOORS[V.fi].nm+'. '+['Pick up dancers, then swim to the glowing clam.','Bubble jets push you along.','Whirlpools lead to each other.'][V.fi]}else if(V.ph==='play'){if(now-goAt<800)a='Dance!';else if(cash&&now-cash.at<1100)a='+'+cash.v;else if(now-lastAt<1600){a='Last song!';b='Everything pays double'}else if(s<=5&&s>0)a=String(s)}else if(V.ph==='over'){const t=[...V.P].sort((a,b)=>b.score-a.score)[0];a=(t?.nm||'Nobody')+' wins!';b=t?.score+' points'}}
  if(big(a,b)&&/^\d$/.test(a))tone(V.ph==='count'?392:587,V.ph==='count'?392:587,.12,.17,'triangle');kit.map.hidden=!run;if(run)mini(V);$('dash').classList.toggle('idle',!me||me.cd>0||me.stun>0);
- lobby(S,{show:on&&(V.ph==='lobby'||V.ph==='over'),n,bots,ready:n>0,start:V.ph==='over'?'Back to lobby':'Start game',wait:'Warm up on the floor. The host starts the game.'});
+ tv.update(V.ph==='lobby'||V.ph==='over');lobby(S,{show:on&&(V.ph==='lobby'||V.ph==='over'),n,bots,ready:n>0,start:V.ph==='over'?'Back to lobby':'Start game',wait:'Warm up on the floor. The host starts the game.'});
  kit.results(`${FLOORS[V.fi].nm} results`,on&&V.ph==='end'?[...V.P].sort((a,b)=>b.got-a.got).map(p=>({co:p.co,nm:p.nm,me:p.id===S.meId,cells:['Best line '+p.best,'+'+p.got,p.score+' pts']})):null,V.r<ROUNDS?'Next song':'See the winner');
  const t=TIME-V.pt;hint(on&&V.ph==='play'&&me&&V.r===1?t<7?`${touch?'Push the left stick the way you want to go':'Steer with the arrow keys or WASD, or hold the mouse button and drag'}. Swim into creatures and they join your line.`:t<14?'Cash in at the clam. Long lines are worth far more.':t<21?`Do not hit another line. ${touch?'Tap Dash':'Press Space or right-click'} to dash through and cut it.`:'':me?.line.length>=LMAX&&V.ph==='play'?'Your line is full. Get to the clam!':'')}
 
 /* ---------- frame loop ---------- */
 let shift=1,lob=0,T0=0,last=performance.now(),D=40;const look=new T.Vector3();
+const wide0=V=>V.ph==='count'&&V.pt>1.6||V.ph==='end'||V.ph==='over';
 function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=min(.1,(now-last)/1000);last=now;T0+=dt;readInput(dt);if(S.mode==='menu')inp.x=inp.z=0;S.advance();if(S.mode==='client'&&!S.buf.length)return;
- const V=view(dt),beat=V.t*BPM/60;setClub(V.fi);while(S.events.length)fx(S.events.shift(),V);fit();const menu=!S.playing,port=portrait()&&vw<vh,me=menu?null:V.P.find(p=>p.id===S.meId),lobbyOn=(at=me,!menu)&&(V.ph==='lobby'||V.ph==='over');shift=lerp(shift,menu?1:0,ease(4,dt));lob=lerp(lob,lobbyOn?1:0,ease(4,dt));band(beat,!menu,V.ph==='play'&&V.pt<=LAST);
- const wide=V.ph==='count'&&V.pt>1.6||V.ph==='end',far=menu?46:wide?64:(port?40:31)+min(8,(me?.line.length||0)*.3),tx=me&&!wide?me.x+sin(me.h)*1.2:0,tz=me&&!wide?me.z+cos(me.h)*1.1+.6:0,jump=hypot(tx-look.x,tz-look.z)>16;look.x=lerp(look.x,tx,ease(jump?9:3.6,dt));look.z=lerp(look.z,tz,ease(jump?9:3.6,dt));D=lerp(D,far,ease(2.4,dt));
- shake=max(0,shake-dt*1.7);const q=calm?0:shake*shake*1.3,e=menu?.62:.98,yaw=menu?T0*.05:0;cam.position.set(look.x+sin(yaw)*cos(e)*D+(random()-.5)*q,sin(e)*D+(random()-.5)*q,look.z+cos(yaw)*cos(e)*D);cam.lookAt(look.x,0,look.z);scene.fog.near=D+14;scene.fog.far=D+58;cam.setViewOffset(vw,vh,port?0:-shift*vw*.17,(port?shift*vh*.22:0)+lob*vh*(port?.2:.1),vw,vh);cam.updateMatrixWorld();
+ const V=view(dt),beat=V.t*BPM/60;setClub(V.fi);while(S.events.length)fx(S.events.shift(),V);fit();const menu=!S.playing,port=portrait()&&vw<vh,me=menu?null:V.P.find(p=>p.id===S.meId),lobbyOn=(at=me,!menu)&&(V.ph==='lobby'||V.ph==='over');const all=S.tv&&crowd(wide0(V)?[]:V.ph==='play'?[...folk(V.P),...folk(V.P).filter(p=>p.line.length>5).map(()=>({x:FLOORS[V.fi].spots[V.ck][0],z:FLOORS[V.fi].spots[V.ck][1]}))]:folk(V.P),{e:.98,hx:RIM+1,hz:RIM+1,pad:7,lo:36});shift=lerp(shift,menu?1:0,ease(4,dt));lob=lerp(lob,lobbyOn?1:0,ease(4,dt));band(beat,!menu,V.ph==='play'&&V.pt<=LAST);
+ const wide=V.ph==='count'&&V.pt>1.6||V.ph==='end',far=all?all.D:menu?46:wide?64:(port?40:31)+min(8,(me?.line.length||0)*.3),tx=all?all.x:me&&!wide?me.x+sin(me.h)*1.2:0,tz=all?all.z:me&&!wide?me.z+cos(me.h)*1.1+.6:0,jump=hypot(tx-look.x,tz-look.z)>16;look.x=lerp(look.x,tx,ease(jump?9:3.6,dt));look.z=lerp(look.z,tz,ease(jump?9:3.6,dt));D=lerp(D,far,ease(2.4,dt));
+ shake=max(0,shake-dt*1.7);const q=calm?0:shake*shake*1.3,e=menu?.62:.98,yaw=menu?T0*.05:0;cam.position.set(look.x+sin(yaw)*cos(e)*D+(random()-.5)*q,sin(e)*D+(random()-.5)*q,look.z+cos(yaw)*cos(e)*D);cam.lookAt(look.x,0,look.z);scene.fog.near=D+14;scene.fog.far=D+58;cam.setViewOffset(vw,vh,S.tv?-lob*vw*.13:port?0:-shift*vw*.17,(port?shift*vh*.22:0)+(S.tv?0:lob*vh*(port?.2:.1)),vw,vh);cam.updateMatrixWorld();
  if(sun.shadow.camera.right!==22){Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:90});sun.shadow.camera.updateProjectionMatrix()}sun.position.set(look.x-12,30,look.z+12);sun.target.position.set(look.x,0,look.z);
  drawClub(V,dt,T0,beat,menu);drawEels(V.P,V.B,dt,T0,beat,{meId:S.meId,menu});drawPuffs(dt);point(V,me);hud(V);R.render(scene,cam)}
 S.menu();frame();

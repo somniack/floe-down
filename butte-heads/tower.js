@@ -48,7 +48,7 @@ export function setTower(bi,seed){const k=bi+'.'+seed;if(k===key)return tower;ke
  /* Plain, rocks and far mesas. */
  const G=new Rock(),gr=new T.Mesh(new T.CircleGeometry(230,40).rotateX(-PI/2),new T.MeshStandardMaterial({color:t.ground,roughness:1}));gr.receiveShadow=true;world.add(gr);
  const mesa=(cx,cz,R0,h,k)=>{const n=9,a0=r()*6,st=3+floor(r()*2),pr=[[0,R0*1.35],[h*.45,R0*1.02]];for(let i=0;i<st;i++){const u=.45+.55*(i+1)/st;pr.push([h*u-.01,R0*(1-.05*i)],[h*u,R0*(.9-.07*i)])}const jj=Array.from({length:n},()=>.82+r()*.36);for(let i=0;i<pr.length-1;i++)for(let j=0;j<n;j++){const v=(ii,m)=>{const a=a0+m/n*TAU,R=pr[ii][1]*jj[m%n];return[cx+sin(a)*R,pr[ii][0],cz+cos(a)*R]};G.quad(v(i,j),v(i,j+1),v(i+1,j+1),v(i+1,j),shift(k[(i+1)%k.length],(j%2)*.03))}for(let j=0;j<n;j++){const v=m=>{const a=a0+m/n*TAU,R=pr.at(-1)[1]*jj[m%n];return[cx+sin(a)*R,h,cz+cos(a)*R]};G.tri(v(j),v(j+1),[cx,h+.2,cz],K(t.top))}};
- for(let i=0;i<22;i++){const a=i*2.4+r(),d=[48,85,130][i%3]+r()*22;mesa(sin(a)*d,cos(a)*d,5+r()*(6+d*.09),14+r()*(i%3===2?80:55),[t.far,t.rock[1],t.rock[0]])}
+ for(let i=0;i<22;i++){const a=i*2.4+r(),d=[80,100,135][i%3]+r()*22;mesa(sin(a)*d,cos(a)*d,5+r()*(6+d*.09),14+r()*(i%3===2?80:55),[t.far,t.rock[1],t.rock[0]])}
  for(let i=0;i<26;i++){const a=r()*TAU,d=12+r()*26;mesa(sin(a)*d,cos(a)*d,.5+r()*1,.6+r()*1.6,[t.rock[0],t.rock[2]])}
  const g=new T.Mesh(G.geo(),stone);g.own=1;world.add(g);
  for(const i of TT.I){const o=new T.Group(),m=i.k===0?new T.Mesh(bellG,gold):i.k===1?new T.Mesh(chiliG,paint):new T.Mesh(hornG,gold);m.castShadow=true;o.add(m);if(i.k===0){const b=new T.Mesh(ball,gold);b.scale.setScalar(.09);b.position.y=-.3;o.add(b)}o.position.set(...P(RG+.1,i.x,i.z));o.scale.setScalar(1.15);world.add(o);live.items.set(i.id,o)}
@@ -58,6 +58,8 @@ function tuft(B,x,z,t,bi,r){const q=(cx,cy,w,h,c,tip)=>{const b=i=>P(7.35+cos(i*
  if(bi===0){q(0,0,.2,1.3,'#4f8f4a',.85);q(.38,.45,.13,.6,'#5b9f52',.8);q(-.34,.6,.12,.45,'#5b9f52',.8)}else if(bi===1){q(0,0,.07,.8,'#fff7e6',1);q(0,.75,.3,.5,'#ff5f8a',.4)}else if(bi===2){q(0,0,.1,.4,'#7a5236',1);q(0,.3,.48,.7,'#2f7f6a',.4);q(0,.85,.36,.8,'#ffffff',.02)}else{q(0,0,.2,1.1,'#7df0d0',.1);q(.35,0,.14,.6,'#b18cff',.1)}}
 export const drumHit=id=>{const d=live.drums?.get(id);if(d){d.v=-9}},bellPos=id=>{const i=tower.I[id];return i?P(RG,i.x,i.z):null},ledgePos=id=>{const l=tower.L[id];return l?P(8.4,l.x,l.z):null};
 const rocks=new Map(),rockG=new T.IcosahedronGeometry(.75,0),rockM=new T.MeshStandardMaterial({color:'#8b6a54',flatShading:true,roughness:1});
+/* The sun hangs behind the tower from wherever the camera is. */
+export const faceSun=ang=>{sunny.position.set(sin(ang+PI-.5)*210,cam.position.y+26,cos(ang+PI-.5)*210);sunny.lookAt(cam.position)};
 export function drawTower(V,dt,t,ang){const w=V.w;
  for(const[id,o]of live.cr){const c=V.cr.get(id),l=tower.L[id];o.visible=true;if(c===undefined){o.position.y=l.z;o.rotation.y=l.x/RG;o.scale.setScalar(1)}else if(c<SHAKE){o.position.y=l.z+sin(t*70)*.05;o.rotation.y=l.x/RG+sin(t*83)*.006}else{const u=c-SHAKE;if(c>GONE-.3){o.position.y=l.z;const s=(c-GONE+.3)/.3;o.scale.set(1,max(.05,s),1)}else{o.position.y=l.z-u*u*14;o.visible=u<1.1}}}
  for(const d of live.drums.values()){d.v+=(1-d.s)*260*min(dt,.03);d.v*=1-9*min(dt,.03);d.s+=d.v*min(dt,.03);d.g.scale.set(1,max(.4,d.s),1)}
@@ -65,6 +67,6 @@ export function drawTower(V,dt,t,ang){const w=V.w;
  for(const[id,o]of live.items){o.visible=!V.took.has(id);if(o.visible){o.rotation.y=t*2+id;o.position.y=tower.I[id].z+sin(t*2.6+id)*.1}}
  const p=live.flag.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,sin(t*6-p.getX(i)*2)*.22*(p.getX(i)+1.7)/2);p.needsUpdate=true;live.pole.parent&&(live.flag.rotation.y=0);
  sea.visible=foam.visible=w>-2.5;sea.position.y=w;foam.position.y=w+.22;foam.scale.setScalar(1+sin(t*2.2)*.03);const s=wg.attributes.position;if(!calm)for(let i=0;i<s.count;i++){const x=s.getX(i),z=s.getZ(i);s.setY(i,sin(x*.8+t*1.7)*.24+sin(z*.95-t*1.4+x*.3)*.24)}s.needsUpdate=true;
- sunny.position.set(sin(ang+PI-.5)*210,cam.position.y+26,cos(ang+PI-.5)*210);sunny.lookAt(cam.position);
+ faceSun(ang);
  const seen=new Set();for(const k of V.K){seen.add(k.id);let o=rocks.get(k.id);if(!o){o=new T.Mesh(rockG,rockM);o.castShadow=true;scene.add(o);rocks.set(k.id,o)}o.position.set(...P(RG+.5,k.x,k.z));o.rotation.x+=dt*9;o.rotation.z+=dt*5;if(random()<dt*30)puff(o.position.x,o.position.y+.5,o.position.z,1,theme.rock[1],.6,.16,.3)}for(const[id,o]of rocks)if(!seen.has(id)){scene.remove(o);rocks.delete(id)}}
 export const place=P;

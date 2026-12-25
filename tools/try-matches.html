@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Whole matches</title>
+<style>body{margin:0;background:#222;overflow:hidden}iframe{position:absolute;width:1280px;height:720px;border:0;transform-origin:0 0;transform:scale(.5)}</style>
+<script type="module">
+// Plays up to four games at once from the lobby to the winner and back, with pretend phones on robot sticks.
+// Open tools/try-matches.html?games=knit-wits,dung-ho&n=4 and read window.report when it is done. step() lets the screens move on, so they can be looked at.
+const q=new URLSearchParams(location.search),n=+q.get('n')||4,names=['Ana','Ben','Cy','Dee','Eli','Fay','Gus','Hal'].slice(0,n),wait=ms=>new Promise(r=>setTimeout(r,ms));
+window.report={};let gate=null;window.step=()=>gate?.();const waiting=new Set();window.waiting=waiting;let hold=new Promise(r=>gate=r);
+window.step=()=>{const g=gate;hold=new Promise(r=>gate=r);waiting.clear();g()};
+async function run(g,i){const f=document.createElement('iframe');f.src=`/${g}/?tv`;f.style.left=i%2*640+'px';f.style.top=(i>>1)*360+'px';document.body.append(f);const log=report[g]={errors:[],seen:[]};await new Promise(r=>f.onload=r);const w=f.contentWindow;
+ w.addEventListener('error',e=>log.errors.push(e.message));w.addEventListener('unhandledrejection',e=>log.errors.push(String(e.reason)));const ce=w.console.error;w.console.error=(...a)=>{log.errors.push(a.join(' ').slice(0,200));ce(...a)};
+ const load=u=>new Promise(r=>{w.__got=r;const s=w.document.createElement('script');s.type='module';s.textContent=`import*as m from'${u}';window.__got(m)`;w.document.body.append(s)});
+ try{const T=await load('/tools/try-phones.js'),R=await load('/tools/try-robot.js');while(!T.S()?.code)await wait(100);await T.join(...names);const W=()=>T.S().W,pause=async t=>{log.seen.push(t+': '+T.text(0));waiting.add(g);await hold},until=async(ph,s)=>{for(let k=0;k<s*10&&W().ph!==ph;k++)await wait(100);if(W().ph!==ph)throw Error(`wanted ${ph}, still ${W().ph}`)};
+  R.start(T,n);await T.press(0,'go');for(let r=1;;r++){await until('play',15);await wait(5000);if(r===1)await pause('play');const x=W();x.finish?x.finish():x.pt=.01;await until('end',5);await wait(2200);if(r===1)await pause('end');await T.press(0,'go');await wait(400);if(W().ph==='over')break;if(r>6)throw Error('never over')}
+  await wait(2500);await pause('over');await T.press(0,'go');await until('lobby',4);await wait(1500);await pause('lobby');R.stop();log.done=true}catch(e){log.errors.push('stopped: '+e.message);waiting.add(g)}}
+q.get('games').split(',').forEach(run);
+</script>
