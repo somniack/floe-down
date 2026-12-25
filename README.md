@@ -23,7 +23,7 @@ A growing set of small multiplayer browser games that share one engine.
 
 **[Open the TV menu](https://somniack.github.io/floe-down/tv/)** on a computer and put that screen on the TV. Everyone scans the code once and stays connected all evening. Each player steers a counter onto the game they want and presses Vote; the game with the most votes opens, and ties are drawn at random. The first person to join starts each match and can go back to the menu with "All games".
 
-Seven games work this way: Floe Down, Odd Bot Out, Putter Space, Coop d'État, Spice Invaders, Boom Service and Kung Food. **Play on a TV** in any of them opens the menu with that game already chosen. Hold the phone sideways for the most room.
+Eight games work this way: Floe Down, Odd Bot Out, Putter Space, Coop d'État, Spice Invaders, Sprout of Order, Boom Service and Kung Food. **Play on a TV** in any of them opens the menu with that game already chosen. Hold the phone sideways for the most room.
 
 To add a game to the menu, give it a `tv` entry in `shared/games.js` and a short clip in `tv/clips/`.
 
@@ -131,6 +131,8 @@ An ordering puzzle for one to eight, made in admiration of the GROW games at [ey
 - Get everything to MAX and the tortoise gets up and walks. Run out of tries and the game shows you an order that works.
 - When all eight are planted, the island is held with a level on everything until everyone is ready.
 - Drag your chip, click or tap a panel, press 1 to 8, or use the arrow keys (and Space in a race).
+
+- On a TV, each phone shows its player's own clues, with a button to tell everyone. Everyone shares one island there, because a race needs a screen each.
 
 There are 65 islands over three levels. `node tools/make-sprouts.mjs` makes them, trying all 40,320 orders of each one to be sure it can be solved.
 

@@ -8,6 +8,7 @@ header{display:flex;justify-content:space-between;align-items:center;height:calc
 h1{font-weight:800;font-size:calc(var(--u)*4.4);line-height:1}
 #how{font-size:calc(var(--u)*1.8);margin-top:calc(var(--u)*.7)}
 #clock{font-weight:800;font-size:calc(var(--u)*7.6);line-height:1;font-variant-numeric:tabular-nums;color:var(--pick)}
+#table{display:grid;grid-template-columns:1fr calc(var(--u)*19);gap:calc(var(--u)*2);min-height:0}
 #grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:calc(var(--u)*1.6)}
 .card{border:0;padding:calc(var(--u)*.6);border-radius:calc(var(--u)*1.1);background:#fff;color:var(--ink);font:inherit;text-align:left;display:flex;flex-direction:column;box-shadow:0 calc(var(--u)*.6) 0 var(--deep);transition:transform .16s,opacity .3s;cursor:pointer;position:relative}
 .pic{border-radius:calc(var(--u)*.7);overflow:hidden;aspect-ratio:16/9;background:var(--deep)}
@@ -18,10 +19,10 @@ h1{font-weight:800;font-size:calc(var(--u)*4.4);line-height:1}
 .card.lit{outline:calc(var(--u)*.7) solid var(--pick);transform:scale(1.03)}
 .settled .card:not(.lit){opacity:.45}
 .card:focus-visible{outline:calc(var(--u)*.4) solid #fff;outline-offset:calc(var(--u)*.3)}
-#scan{display:grid;grid-template-columns:58% 1fr;gap:calc(var(--u)*1);align-items:center;align-content:center}
+#scan{display:grid;gap:calc(var(--u)*1);align-content:center;text-align:center}
 #scan canvas{width:100%;image-rendering:pixelated;border-radius:calc(var(--u)*.7);background:#fff;aspect-ratio:1}
-h2{font-weight:800;font-size:calc(var(--u)*1.7);line-height:1.1}
-#code{display:block;font-weight:800;font-size:calc(var(--u)*2.7);letter-spacing:.06em;line-height:1.3}
+h2{font-weight:800;font-size:calc(var(--u)*2);line-height:1.1}
+#code{display:block;font-weight:800;font-size:calc(var(--u)*4);letter-spacing:.06em;line-height:1.3}
 #url{font-weight:500;font-size:calc(var(--u)*1.05);overflow-wrap:anywhere;line-height:1.25}
 /* A counter hovers until its owner votes, then sits flat with a tick. */
 #counters{position:fixed;inset:0;pointer-events:none}

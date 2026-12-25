@@ -28,7 +28,9 @@ export class World extends BaseWorld{
   else if(g.st==='grow'){if(g.gt<=0){if(g.o.length<N){g.st='pick';g.tn=++this.tc;g.gt=g.auto?.5:this.vt}else this.done(g)}}
   else if(g.st==='done'){if(g.gt<1e5&&this.ph!=='lobby'&&!(this.race&&g.ok)&&this.crowd(g).every(p=>this.ready(p,g)))g.gt=0;if(g.gt<=0)this.after(g)}}
  /* A finished island is held until everyone looking at it is ready. */
- crowd(g){const L=this.race&&this.ph==='play'?this.P.filter(p=>p.id===g.id):this.P,H=L.filter(p=>!p.bot);return H.length?H:L}
+ crowd(g){return this.folk(this.race&&this.ph==='play'?this.P.filter(p=>p.id===g.id):this.P)}
+ /* Who the game waits for: people whose phone is awake, or all people, or the bots when they are alone. */
+ folk(L){const H=L.filter(p=>!p.bot),A=H.filter(p=>!p.away);return A.length?A:H.length?H:L}
  people(g){return this.crowd(g).some(p=>!p.bot)}
  ready(p,g){return g?.st==='done'&&!p.bot&&p.i.ok===g.tn}
  done(g){const s=total(g.lv);g.st='done';g.ok=s===FULL?1:0;g.gt=this.ph==='lobby'||!this.people(g)?4:this.race&&g.ok&&this.ph==='play'?3:HOLD;g.hist.push([g.o.join(''),g.lv.join('')]);if(g.hist.length>4)g.hist.shift();if(s>g.best){g.best=s;g.when=this.t}if(this.ph!=='play')return;this.ev('f',g.id,s);
@@ -42,7 +44,7 @@ export class World extends BaseWorld{
  again(g,done){Object.assign(g,{st:'pick',gt:this.vt,tn:++this.tc,o:[],lv:Array(N).fill(0),pv:Array(N).fill(0),log:[],by:{},tr:g.tr+1,plan:null});if(done)for(const p of this.P)if(!this.race||p.id===g.id)this.clue(p)}
  /* Everyone has one chip. When the timer runs out, the panel with the most chips is planted.
     A tie goes to whoever holds the watering can, then to a panel with a person on it. */
- holder(g){const H=this.P.filter(p=>!p.bot),L=H.length?H:this.P;return L.length?L[(g.o.length+g.tr+this.il)%L.length].id:0}
+ holder(g){const L=this.folk(this.P);return L.length?L[(g.o.length+g.tr+this.il)%L.length].id:0}
  /* How many more chips before the timer starts. */
  need(g){return this.race||g.auto||this.ph!=='play'||g.st!=='pick'||g.run===g.tn?0:this.missing(g)}
  voteOf(p,g){return p.i.tn===g.tn&&p.i.v>=0&&!g.o.includes(p.i.v)?p.i.v:-1}
@@ -51,10 +53,10 @@ export class World extends BaseWorld{
   else if(on.length&&!on.includes(v)&&random()<.45)to=pick(on);
   if(to!==v)p.i={...p.i,tn:g.tn,v:to}}
  /* The timer waits until only one person has not placed a chip. Bots never start it, unless there are only bots. */
- missing(g){const H=this.P.filter(p=>!p.bot),L=H.length?H:this.P,n=L.filter(p=>this.voteOf(p,g)>=0).length;return max(0,max(1,L.length-1)-n)}
+ missing(g){const L=this.folk(this.P),n=L.filter(p=>this.voteOf(p,g)>=0).length;return max(0,max(1,L.length-1)-n)}
  vote(g,dt){if(g.run!==g.tn){g.gt=this.vt;if(this.P.length&&!this.missing(g))g.run=g.tn}const on=g.run===g.tn;g.idle=on?0:(g.idle||0)+dt;const H=this.P.filter(p=>!p.bot),hv=H.map(p=>this.voteOf(p,g));for(const p of this.P)if(p.bot)this.think(p,g,dt,hv);
   /* Once every chip is down and has stayed put for a moment, only the last three seconds are left. */
-  const V=this.P.map(p=>this.voteOf(p,g)),k=g.tn+':'+V;if(k!==g.vk){g.vk=k;g.still=0}else g.still+=dt;if(on&&V.length&&!V.includes(-1)&&g.still>2)g.gt=min(g.gt,3);
+  const V=this.P.map(p=>this.voteOf(p,g)),k=g.tn+':'+V;if(k!==g.vk){g.vk=k;g.still=0}else g.still+=dt;if(on&&V.length&&!V.every((v,i)=>v<0)&&!V.some((v,i)=>v<0&&!this.P[i].away)&&g.still>2)g.gt=min(g.gt,3);
   if(!on)g.gt=this.vt;if(g.gt>0)return;const T=Array(N).fill(0);for(const v of V)if(v>=0)T[v]++;const top=max(...T);if(!top){g.run=0;return}
   const best=T.flatMap((v,i)=>v===top?[i]:[]),can=this.P.find(p=>p.id===this.holder(g)),cv=can?this.voteOf(can,g):-1,ours=best.filter(i=>hv.includes(i)),x=best.includes(cv)?cv:pick(ours.length?ours:best);
   g.by[x]=this.P.filter((p,i)=>V[i]===x).map(p=>p.id);this.plant(g,x)}
@@ -69,13 +71,15 @@ export class World extends BaseWorld{
   if(ok){this.pt=this.race?7:1.5;this.ev('y')}else{this.G=[this.garden(0,this.sol)];this.ev('n')}}
  close(){this.ph='end';this.pt=16}
  step(dt){this.t+=dt;this.trimEvents();
-  for(const p of this.P){const i=p.i;if(i.tell!==p.tell){p.tell=i.tell;const c=p.cl.find(c=>!this.told.includes(c));if(c!==undefined&&!this.race&&this.ph==='play'){this.told.push(c);this.ev('q',p.id,c)}}
+  for(const p of this.P){const i=p.i;if(i.tell!==p.tell){p.tell=i.tell;this.share(p,p.cl.find(c=>!this.told.includes(c)))}
    if(i.re!==p.re){p.re=i.re;const g=this.G.find(g=>g.id===p.id);if(this.race&&this.ph==='play'&&g&&g.st==='pick'&&g.o.length)this.again(g)}}
   if(this.ph==='intro'){if((this.pt-=dt)<=0){this.ph='play';this.pt=RACE;for(const g of this.G)g.gt=this.vt}}
   else if(this.ph==='lobby'||this.ph==='show'&&!this.solved)for(const g of [...this.G])this.tend(g,dt);
   else if(this.ph==='play'){for(const g of [...this.G]){if(this.ph!=='play')break;this.tend(g,dt)}if(this.race&&this.ph==='play'){this.pt-=dt;if(this.pt<=0||this.G.length&&this.G.every(g=>g.ok&&g.gt>1e5))this.finish()}}
   else if(this.ph==='show'){if((this.pt-=dt)<=0)this.close()}
   else if(this.ph==='end'&&(this.pt-=dt)<=0)this.next()}
+ /* Tell everyone a clue. You can only tell what you know. */
+ share(p,c){if(this.race||this.ph!=='play'||!p.cl.includes(c)||this.told.includes(c))return;this.told.push(c);this.ev('q',p.id,c)}
  /* What only this player may see: their clues and their own past tries. */
  priv(id){const p=this.P.find(p=>p.id===id),g=this.G.find(g=>g.id===id)||(this.race?null:this.G[0]);return[p?.cl||[],g?.hist||[]]}
  snap(q){const r=v=>Math.round(v*100)/100;return{q,t:r(this.t),h:[this.ph,r(max(0,this.pt)),this.race,this.il,this.pz,this.hard,this.won,this.solved||0,this.vt],T:this.told,E:this.E.map(e=>[...e]),R:this.ph==='end'?this.res.map(r=>[r.id,r.b,r.tr]):[],

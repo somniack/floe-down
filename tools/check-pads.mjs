@@ -22,3 +22,7 @@ const n1=W.B.filter(b=>b.o===a.id).length;send('a2',{n:7});run(.05);ok(W.B.filte
 P.join('t',{k:'thief'});ok(!P.show(P.m.get('t')).me,'no seat for strangers');
 run((AWAY+GONE)/1000+2,()=>send('b',{}));ok(W.P.length===1&&W.P[0].nm==='Ben','silent phones leave in the end '+W.P.map(p=>p.nm));
 const size=JSON.stringify(P.news('b')||P.show(P.m.get('b'))).length;ok(size<900,'message size '+size);console.log('phones: ok, message about '+size+' bytes');
+/* A board game: a choice arrives whole, survives a lost message, and only seated phones can act. */
+{const did=[],W=new World(),S={W,hooks:{say(){}},addBots(){},dropBot:()=>false};let got=null;const P=new Pads(S,{name:'B',opts:[],go(){},label:()=>'',view:()=>({}),put(p,k){got=k.pick;return p.i},do:(p,...a)=>did.push([p.nm,...a].join())},()=>now);
+ P.join('a',{k:'a'});P.input('a',{s:1,a:[1,'share',3]});ok(!did.length,'no seat, no say');P.input('a',{s:2,a:[2,'sit',{nm:'Ana',co:1}]});P.input('a',{s:3,p:[7,4]});P.tick();ok(''+got==='7,4','pick');P.input('a',{s:4,p:['x',1e9]});P.tick();ok(got[0]===0&&got[1]===99,'pick limits '+got);P.input('a',{s:5});P.tick();ok(got===null,'no pick');
+ P.input('a',{s:6,a:[3,'ready']});P.input('a',{s:7,a:[3,'ready']});P.input('a',{s:8,a:[4,'share',5]});ok(did.join('|')==='Ana,ready,|Ana,share,5','requests '+did.join('|'));console.log('boards: ok')}

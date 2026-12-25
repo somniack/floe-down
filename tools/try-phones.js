@@ -10,6 +10,8 @@ export async function press(i,id){doc(i).getElementById(id).click();await wait(2
 const mid=(i,id)=>{const r=doc(i).getElementById(id).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},held={};
 export function stick(i,x,z){const m=doc(i).getElementById('move'),[a,b]=mid(i,'move');if(held[i])ev(i,m,'pointerup',a,b,1);held[i]=x||z;if(x||z){ev(i,m,'pointerdown',a,b,1);ev(i,m,'pointermove',a+x*58,b+z*58,1)}}
 export async function tap(i,ms=60,id='act'){const e=doc(i).getElementById(id),[a,b]=mid(i,'act');ev(i,e,'pointerdown',a,b,2);await wait(ms);ev(i,e,'pointerup',a,b,2);await wait(60)}
+/* Tap a tile, on games that have a board. */
+export async function tile(i,n){doc(i).querySelectorAll('#tiles button')[n].click();await wait(60)}
 export const show=on=>L.forEach(f=>f.style.visibility=on?'visible':'hidden');
 export const text=i=>doc(i).getElementById(doc(i).getElementById('pad').hidden?'sit':'pad').innerText.replace(/\s+/g,' ').trim();
 export const see=()=>({ph:S().W.ph,P:S().W.P.map(p=>p.nm+(p.bot?'*':'')),phones:L.map((_,i)=>text(i))});

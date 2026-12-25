@@ -5,7 +5,7 @@ const net=makeNet('floetv-'),q=new URLSearchParams(location.search),wait=ms=>new
 /* Who this phone is, kept between visits so it can take its seat back. ?as=name pretends to be another phone, for testing. */
 const k=q.get('as')||store.get('phone')||Math.random().toString(36).slice(2,12);if(!q.has('as'))store.set('phone',k);
 const me={nm:store.get('nm')||'',co:Number(store.get('co')??Math.floor(Math.random()*8))&7,ha:Number(store.get('ph.ha'))|0};
-let code='',link=null,gen=0,v=null,heard=0,lastQ=0,seated=false,editing=false,buzz=-1,seq=0,n=0,n2=0,h=0,x=0,z=0,tell='',tellTo=0,ask=null,sentAt=0,was='';
+let code='',link=null,gen=0,v=null,heard=0,lastQ=0,seated=false,editing=false,buzz=-1,seq=0,n=0,n2=0,h=0,x=0,z=0,tell='',tellTo=0,ask=null,pick=null,sentAt=0,was='';
 const say=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
 const show=id=>{for(const s of['enter','sit','pad'])$(s).hidden=s!==id};
 const paint=c=>{const r=document.documentElement.style,[R,G,B]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),dark=.3*R+.59*G+.11*B<.52;r.setProperty('--k',c);r.setProperty('--t',dark?'#ffffff':'#1b2230');r.setProperty('--u',dark?'#1b2230':'#ffffff');document.querySelector('meta[name=theme-color]').content=c};
@@ -15,9 +15,9 @@ async function connect(){const g=++gen;link?.close();link=null;lastQ=0;say(seate
   catch(e){if(g!==gen)return;if(!v&&i>0){show('enter');return say(e.message||'Could not connect. Try again.')}say(v?'Waiting for the big screen…':'Connecting…');await wait(1200);if(g!==gen)return}}}
 function open(c){code=c.toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4)return say('Codes are four letters.');v=null;seated=false;if(location.hash.slice(1)!==code)history.replaceState(null,'','#'+code);connect()}
 /* The whole state goes every time, so a lost message costs nothing. A request repeats until the big screen has seen it. */
-function flush(){sentAt=performance.now();was=[x,z,n,h,n2,ask?.[0]].join();link?.send({s:++seq,x,z,n,h,m:n2,...ask?{a:ask}:{}})}
+function flush(){sentAt=performance.now();was=[x,z,n,h,n2,pick,ask?.[0]].join();link?.send({s:++seq,x,z,n,h,m:n2,...pick?{p:pick}:{},...ask?{a:ask}:{}})}
 const request=(what,val)=>{ask=[Math.max(Date.now(),(ask?.[0]||0)+1),what,val];flush()};
-setInterval(()=>{const now=performance.now();if(!link||document.hidden)return;if([x,z,n,h,n2,ask?.[0]].join()!==was||now-sentAt>250)flush();if(now-heard>4000)connect()},25);
+setInterval(()=>{const now=performance.now();if(!link||document.hidden)return;if([x,z,n,h,n2,pick,ask?.[0]].join()!==was||now-sentAt>250)flush();if(now-heard>4000)connect()},25);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){release();flush()}else{heard=Math.max(heard,performance.now()-2500);awake()}});
 /* ---------- what the big screen says ---------- */
 function got(s){if(!s||!(s.q>lastQ))return;lastQ=s.q;heard=performance.now();const first=!v;v=s;if(ask&&s.ack>=ask[0])ask=null;
@@ -34,9 +34,21 @@ let picks='',sure=0;function draw(){const s=v,p=s.me;if(!p||editing){show('sit')
    $('opts').replaceChildren(...s.opts.map((t,i)=>{const b=Object.assign(document.createElement('button'),{type:'button',textContent:t});b.setAttribute('aria-pressed',i===me.ha);b.onclick=()=>{me.ha=i;draw()};return b}))}return}
  show('pad');paint(COLS[p.co]);const lobby=s.ph==='lobby',set=(e,t)=>{if(e.textContent!==t)e.textContent=t};
  set($('me').firstChild,p.nm);set($('me').lastChild,p.score==null?'':p.score+(p.score===1?' point':' points'));$('look').hidden=!lobby;$('bots').hidden=!(lobby&&s.lead&&s.bots>=0);set($('bots').children[1],s.bots+(s.bots===1?' bot':' bots'));$('less').disabled=!s.bots;$('more').disabled=s.n>=8;
- $('home').hidden=!(s.lead&&s.hub);set($('home'),performance.now()<sure?'End this game?':'All games');$('go').hidden=!(s.lead&&s.go);set($('go'),s.go||'');const tip=lobby&&!full.can&&innerHeight>innerWidth?'Turn your phone sideways for more room. ':'';set($('note'),tip+p.note||(!s.lead&&s.go&&s.who?`${s.who} moves the game on.`:''));
+ $('home').hidden=!(s.lead&&s.hub);set($('home'),performance.now()<sure?'End this game?':'All games');$('go').hidden=!(s.lead&&s.go);set($('go'),s.go||'');const B=p.board;$('board').hidden=!B;$('move').hidden=$('act').hidden=!!B;$('pad').classList.toggle('read',!!B);if(B)board(B);const tip=!B&&lobby&&!full.can&&innerHeight>innerWidth?'Turn your phone sideways for more room. ':'';set($('note'),tip+p.note||(!s.lead&&s.go&&s.who?`${s.who} moves the game on.`:''));
  const st=p.stats.map(([a,b])=>a+(b===''?'':' '+b)).join('\n');if($('stats').dataset.k!==st){$('stats').dataset.k=st;$('stats').replaceChildren(...st.split('\n').filter(Boolean).map(t=>Object.assign(document.createElement('span'),{textContent:t})))}
  set($('act').firstChild,p.act);$('act').classList.toggle('wait',!p.ready);const b=$('act2');b.hidden=!p.act2;set(b,p.act2||'');b.classList.toggle('wait',!p.ready2);b.classList.toggle('hot',!!p.hot2)}
+/* ---------- a board: tiles to choose from, and notes only this phone shows ---------- */
+const make=(t,o,...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};let notesWas='',pics='';
+function board(B){const set=(e,t)=>{if(e.textContent!==t)e.textContent=t},T=$('tiles');if(pick&&pick[0]!==B.key)pick=null;const sel=pick?pick[1]:B.sel;
+ if(/^[a-z-]+\/pics\/$/.test(B.pics)&&pics!==B.pics){pics=B.pics;notesWas='';T.replaceChildren()}const src=i=>new URL(`../${pics}${i|0}.webp`,import.meta.url).href;
+ /* The buttons stay the same ones, so a tap is never lost to a redraw. */
+ while(T.children.length>B.tiles.length)T.lastChild.remove();while(T.children.length<B.tiles.length){const i=T.children.length,b=make('button',{type:'button'},make('img',{src:src(i),alt:'',draggable:false}),make('span'),make('b'));b.onclick=()=>{const B=v?.me?.board;if(!B?.open||B.tiles[i][2])return;pick=[B.key,i];try{navigator.vibrate?.(10)}catch{}flush();draw()};T.append(b)}
+ B.tiles.forEach(([nm,lab,used],i)=>{const b=T.children[i],on=B.open&&i===sel&&!used;set(b.children[1],nm);set(b.children[2],lab);b.disabled=!B.open||!!used;b.classList.toggle('used',!!used);b.setAttribute('aria-pressed',on)});T.classList.toggle('shut',!B.open);
+ $('ready').hidden=!B.btn;set($('ready'),B.btn);$('ready').disabled=!!B.off;
+ const k=JSON.stringify(B.notes);if(k===notesWas)return;const more=k.length>notesWas.length;notesWas=k;
+ $('clues').replaceChildren(...B.notes.flatMap(([h,rows])=>[make('h2',{textContent:h}),make('ul',{},...rows.map(([a,b,line,more,share])=>{const li=make('li',{},make('span',{},make('img',{src:src(a),alt:''}),make('img',{src:src(b),alt:''})),make('p',{},make('b',{textContent:line}),more));
+  if(share>=0){const s=make('button',{type:'button',textContent:'Tell all'});s.onclick=()=>{s.disabled=true;request('share',share)};li.append(s)}return li}))]));if(more)$('clues').scrollTop=0}
+$('ready').onclick=()=>request('ready');
 /* ---------- controls ---------- */
 const R=58,move=$('move'),base=$('base'),knob=base.firstChild;let sid=null,ox=0,oy=0,did=null,tid=null;
 const place=()=>{const r=move.getBoundingClientRect();base.style.left=ox-r.left+'px';base.style.top=oy-r.top+'px'};
@@ -54,8 +66,8 @@ for(const t of['pointerup','pointercancel'])two.addEventListener(t,e=>{if(e.poin
    Cancelling the touches themselves stops it. Pointer events above still arrive. Buttons keep their touches, or they would not click. */
 const playing=()=>!$('pad').hidden,HARD={passive:false};
 for(const t of['contextmenu','gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>e.preventDefault(),HARD);
-document.addEventListener('touchstart',e=>{if(playing()&&!e.target.closest?.('button'))e.preventDefault()},HARD);
-document.addEventListener('touchmove',e=>{if(playing()||e.touches.length>1)e.preventDefault()},HARD);
+document.addEventListener('touchstart',e=>{if(playing()&&!e.target.closest?.('button,#clues'))e.preventDefault()},HARD);
+document.addEventListener('touchmove',e=>{if(playing()&&!e.target.closest?.('#clues')||e.touches.length>1)e.preventDefault()},HARD);
 /* If something moved or zoomed the page anyway (the keyboard, a turn of the phone), put it back. */
 const vv=window.visualViewport,tag=document.querySelector('meta[name=viewport]'),fixed=tag.content;let fixing=0;
 function settle(){if(!playing())return;if(scrollX||scrollY||vv&&(vv.offsetTop||vv.offsetLeft))scrollTo(0,0);if(vv&&Math.abs(vv.scale-1)>.01&&!fixing){tag.content=fixed.replace('initial-scale=1,','initial-scale=1.0001,');fixing=setTimeout(()=>{tag.content=fixed;fixing=0},60)}}

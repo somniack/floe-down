@@ -27,3 +27,10 @@ for(const race of[0,1])for(const n of[1,2,4,8]){let len=0,big=0,won=0,tries=[],s
  /* The finished island stays until everyone is ready, or the hold runs out. */
  while(g.o.length<N||g.st!=='done'){if(g.st==='pick'){const x=[...Array(N).keys()].find(x=>!g.o.includes(x));L.forEach(p=>put(p,x))}w.step(1/60)}
  const tn=g.tn;for(let i=0;i<60*10;i++)w.step(1/60);if(g.st!=='done'||g.lv.some(l=>!l))bad('no hold');L.slice(1).forEach(p=>p.i=readIn([-1,0,0,0,tn]));w.step(1/60);if(g.st!=='done')bad('left too soon');L[0].i=readIn([-1,0,0,0,tn]);w.step(1/60);if(g.st!=='pick'||g.tr!==2)bad('ready');console.log('chips and hold: ok')}
+
+/* On a TV: phones choose, share only what they hold, and a sleeping phone does not hold everyone up. */
+{const w=new World(),[a,b,c]=[...'abc'].map(nm=>w.add({nm}));w.start();while(w.ph!=='play')w.step(1/60);const g=w.G[0],put=(p,v)=>p.i={...p.i,tn:g.tn,v};
+ if(new Set([a,b,c].map(p=>p.cl[0])).size!==3)bad('clues differ');w.share(a,b.cl[0]);w.share(a,-1);w.share(a,'x');if(w.told.length)bad('shared a clue they did not have');w.share(a,a.cl[0]);w.share(a,a.cl[0]);if(''+w.told!==''+a.cl[0])bad('share once');
+ put(a,1);if(w.need(g)!==1)bad('need');c.away=true;w.step(1/60);if(w.need(g))bad('waiting for a sleeping phone');put(b,1);let t=0;while(g.st==='pick'){w.step(1/60);t+=1/60}if(t>5.3||g.o[0]!==1)bad('sleeping phone '+t);
+ a.away=b.away=true;while(g.st!=='pick')w.step(1/60);for(let i=0;i<60*40;i++)w.step(1/60);if(g.o.length!==1)bad('planted with every phone asleep');
+ a.away=b.away=false;while(g.st!=='done'){if(g.st==='pick'){const x=[...Array(N).keys()].find(x=>!g.o.includes(x));put(a,x);put(b,x)}w.step(1/60)}a.i={...a.i,ok:g.tn};b.i={...b.i,ok:g.tn};w.step(1/60);if(g.tr!==2)bad('ready without the sleeper');console.log('phones: ok')}

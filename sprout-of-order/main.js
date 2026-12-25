@@ -4,6 +4,7 @@ import {T,scene,cam,R,calm,fit,portrait,vw,vh,puff,drawPuffs,V3} from '../shared
 import {Session} from '../shared/session.js';
 import {audio,tone,hiss} from '../shared/audio.js';
 import {initShell,hooks,profile,say,big,hint,scores,lobby,hudKit,el} from '../shared/shell.js';
+import {initTv} from '../shared/tv.js';
 import {World,unpack,readIn,ISLANDS,TRIES,TIMERS,HOLD} from './world.js';
 import {ITEMS,N,MAX,FULL,makeRules,plan,total,waiting} from './rules.js';
 import {drawIsle,drawThings,drawFolk,drawSparks,spark,top,mid,icons,clearFolk,clearThings,SPOT,HATS} from './isle.js';
@@ -15,6 +16,15 @@ const S=new Session(game,profile('so.hat'),hooks(()=>{inp.v=inp.ok=-1;drag=null;
 let play=null,pops=[],drag=null;const chips=new Map();
 initShell(S,{id:game.id,title:['Sprout','of Order'],tagline:'Plant eight things in the right order and wake the tortoise.',optKey:'so.hat',opts:HATS,optLabel:'Hat',touch:'',
  onPick(key,i){const p=S.W.P.find(p=>p.id===S.meId);if(S.mode!=='menu'||!p)return;if(key==='co'){const o=S.W.P.find(q=>q!==p&&q.co===i);if(o)o.co=p.co}p[key]=i},onStart(){if(S.W.ph==='over')S.W.lobby();else S.W.start()}});
+/* On a TV, the clues are on the phones. Everyone shares one island there: a race needs a screen each. */
+const tv=initTv(S,{name:'Sprout of Order',opts:HATS,optLabel:'Hat',go(){const w=S.W;w.ph==='lobby'?w.start():w.next()},label:()=>({lobby:'Start game',end:S.W.il+1<ISLANDS?'Next island':'See the winner',over:'Back to lobby'})[S.W.ph]||'',
+ put(p,k,dt){p.quiet=k.on?0:(p.quiet||0)+dt;p.away=p.quiet>2;return k.pick?{...p.i,tn:k.pick[0],v:min(N-1,k.pick[1])}:p.i},
+ do(p,what,v){const w=S.W,g=w.G[0];if(what==='share')w.share(p,v);else if(g?.st==='done')p.i={...p.i,ok:g.tn}},
+ view(p){const w=S.W,g=w.G[0],rl=w.rl,run=['play','show'].includes(w.ph),open=w.ph==='play'&&g.st==='pick',lv=run?g.st==='grow'?g.pv:g.lv:[],my=w.voteOf(p,g),held=g.st==='done'&&(w.ph==='play'||w.ph==='show'&&!w.solved),rd=w.ready(p,g),more=w.need(g),row=(c,s)=>{const t=clueText(rl.list[c]);return[...t,s?c:-1]},know=w.ph==='intro'||w.ph==='play',
+   mine=know?p.cl.filter(c=>!w.told.includes(c)).reverse().map(c=>row(c,w.ph==='play')):[],all=know?[...w.told].reverse().map(c=>row(c)):[];
+  return{act:'',ready:false,stats:[],board:{key:g.tn,pics:'sprout-of-order/pics/',open:open?1:0,sel:open?my:-1,tiles:ITEMS.map((it,i)=>[it.nm,lv[i]?lv[i]===MAX?'MAX':'Lv '+lv[i]:'',lv[i]?1:0]),notes:[...mine.length?[['Only you know',mine]]:[],...all.length?[['Everyone knows',all]]:[]],btn:held?rd?'Waiting for the others':nextWord(w.ph,g):'',off:rd?1:0},
+   note:w.ph==='lobby'?'Plant eight things in the right order. Everyone gets different clues, so talk to each other.':w.ph==='intro'?'Read your clue. Nobody else can see it.':w.ph==='end'?`You got ${p.got} point${p.got===1?'':'s'} on this island.`:w.ph==='over'?'':held?w.ph==='show'?'That order works.':g.ok?'All grown!':`${total(g.lv)} of ${FULL}. You get another clue for the next try.`:!open?'Watch the TV.':my<0?`Tap what to plant ${g.o.length?'next':'first'}.`:more?`You picked ${ITEMS[my].nm}. ${more} more to choose before the timer starts.`:`You picked ${ITEMS[my].nm}. You can still change it.`}}});
+const nextWord=(ph,g)=>ph==='show'||g?.ok?'Carry on':g?.tr>=TRIES?'Show me an order':'Try again';
 const kit=hudKit(S,()=>S.W.next()),modeB=el('button',{}),timeB=el('button',{});$('extra').append(modeB,timeB);timeB.onclick=()=>{timeB.blur();if(S.isHost)S.W.vt=TIMERS[(TIMERS.indexOf(S.W.vt)+1)%TIMERS.length]};modeB.onclick=()=>{modeB.blur();if(S.isHost)S.W.race^=1};
 
 /* ---------- panels ---------- */
@@ -60,11 +70,13 @@ function playback(g,dt){const key=g.tn+g.st;if(!play||play.id!==g.id)play={id:g.
 
 /* ---------- notebook ---------- */
 const plural=i=>i===6,vb=(i,s)=>s+(plural(i)?'':'s');
-function clueRow(c){const r=rules().list[c],A=ITEMS[r.a].nm,B=ITEMS[r.b].nm,b=B.toLowerCase();return el('li',{},el('span',{},pic(r.a),pic(r.b)),el('div',{},...r.k?[el('b',{textContent:`${A} ${r.tx}`}),`When ${A} hits Lv ${r.at}, unless ${B} ${plural(r.b)?'are':'is'} Lv 1 or already Lv ${r.to}.`]:[el('b',{textContent:`${A} ${r.tx}`}),`${B} ${vb(r.b,'need')} ${A} at Lv ${r.at} to reach Lv ${r.to}.`]))}
-let tick=0,nk='';function notebook(show){notes.hidden=!show;open.hidden=!show;if(!show)return;const[cl,hist]=V.me,k=JSON.stringify([cl,hist,V.told,V.race,V.pz]);if(k===nk)return;nk=k;const secret=cl.filter(c=>!V.told.includes(c)).reverse(),out=[];
+const clueText=r=>{const A=ITEMS[r.a].nm,B=ITEMS[r.b].nm;return[r.a,r.b,`${A} ${r.tx}`,r.k?`When ${A} hits Lv ${r.at}, unless ${B} ${plural(r.b)?'are':'is'} Lv 1 or already Lv ${r.to}.`:`${B} ${vb(r.b,'need')} ${A} at Lv ${r.at} to reach Lv ${r.to}.`].map(t=>typeof t==='string'?t.replace(/Lv /g,'Lv\u00a0'):t)};
+function clueRow(c){const[a,b,t,more]=clueText(rules().list[c]);return el('li',{},el('span',{},pic(a),pic(b)),el('div',{},el('b',{textContent:t}),more))}
+let tick=0,nk='';function notebook(show){show&&=!(S.tv&&!V.told.length&&!V.me[1].length);notes.hidden=!show;open.hidden=!show;if(!show)return;const[cl,hist]=V.me,k=JSON.stringify([cl,hist,V.told,V.race,V.pz]);if(k===nk)return;nk=k;const secret=cl.filter(c=>!V.told.includes(c)).reverse(),out=[];
  if(secret.length){out.push(el('h3',{textContent:V.race?'Your clues':'Only you know'}),el('ul',{},...secret.map(clueRow)));if(!V.race){const b=el('button',{textContent:'Tell everyone'});b.onclick=()=>{b.blur();inp.tell++};out.push(b)}}
- if(V.told.length)out.push(el('h3',{textContent:'Everyone knows'}),el('ul',{},...[...V.told].reverse().map(clueRow)));
- if(hist.length)out.push(el('h3',{textContent:'Last tries'}),...[...hist].reverse().map(([o,l])=>el('div',{className:'try'},...[...o].map(x=>el('div',{className:l[x]==='5'?'m':''},pic(+x),l[x])),el('em',{textContent:total([...l].map(Number))}))));
+ /* Nobody can scroll a TV, so it shows the newest. The phones have them all. */
+ const told=[...V.told].reverse(),fits=S.tv?3:99;if(told.length)out.push(el('h3',{textContent:'Everyone knows'}),el('ul',{},...told.slice(0,fits).map(clueRow)),...told.length>fits?[`And ${told.length-fits} more on your phone.`]:[]);
+ if(hist.length)out.push(el('h3',{textContent:'Last tries'}),...[...hist].reverse().slice(0,S.tv?2:9).map(([o,l])=>el('div',{className:'try'},...[...o].map(x=>el('div',{className:l[x]==='5'?'m':''},pic(+x),l[x])),el('em',{textContent:total([...l].map(Number))}))));
  notes.replaceChildren(...out);if(open.hidden===false&&!notes.classList.contains('up')){open.textContent=secret.length?'Notebook: new clue':'Notebook'}}
 
 /* ---------- events ---------- */
@@ -84,19 +96,19 @@ function hud(g){const on=S.playing,me=V.P.find(p=>p.id===S.meId),n=V.P.length,bo
  const best=p=>V.G.find(g=>g.id===p.id)?.best||0;
  scores(run?[...V.P].sort((a,b)=>V.race?best(b)-best(a)||b.score-a.score:b.score-a.score||a.id-b.id).map(p=>({co:p.co,nm:p.nm,val:V.race?best(p)||'-':p.score,me:p.id===S.meId})):[]);
  kit.badge(run&&V.ph!=='intro'?`${sum} / ${FULL}`:'',V.ph==='show'?'Island '+(V.il+1):`Island ${V.il+1} of ${ISLANDS}. `+(V.race?`Try ${g?.tr||1}. ${floor(s/60)}:${String(s%60).padStart(2,'0')}`:`Try ${g?.tr||1} of ${TRIES}`));
- let a='',b='';if(on){if(V.ph==='intro'){a='Island '+(V.il+1);b=V.race?'Same island for everyone. First to grow all eight to the top wins.':'Eight things, one order. Move your chip to vote. Most chips gets planted.'}
+ let a='',b='';if(on){if(V.ph==='intro'){a='Island '+(V.il+1);b=V.race?'Same island for everyone. First to grow all eight to the top wins.':S.tv?'Read your clue on your phone, then talk it over.':'Eight things, one order. Move your chip to vote. Most chips gets planted.'}
   else if(V.ph==='show'){if(V.solved){a='All grown!';b=V.race?'':'The tortoise is up.'}else if(g?.st==='done'){a='That’s the way!'}else if(play&&!g.o.length){a='Watch closely';b='Here is one order that works.'}}
   else if(V.ph==='play'&&g?.st==='done'){a=g.ok?'All grown!':sum+' of '+FULL;b=g.ok?'':V.race?'Again! You get another clue.':g.tr<TRIES?'Try again. Everyone gets another clue.':'That was the last try.'}
   else if(V.ph==='over'){const t=[...V.P].sort((a,b)=>b.score-a.score)[0];a=V.race?t?.nm+' wins':`${V.won} of ${ISLANDS} islands grown`;b=V.race?`${t?.score} point${t?.score===1?'':'s'}`:`Greenest thumb: ${t?.nm}, ${t?.score} point${t?.score===1?'':'s'}`}}if(a!==said){said=a;saidAt=performance.now()}if((g?.st==='done'||V.ph==='show'&&V.solved)&&performance.now()-saidAt>2200)a=b='';big(a,b);
  dock.hidden=!run||V.ph==='intro';if(!dock.hidden){const held=g?.st==='done'&&!(V.race&&V.ph==='play'&&g.ok)&&(V.ph==='play'||!V.solved),timed=picking&&!V.race,wait=timed&&g.need>0,sec=ceil(g?.gt||0),span=held?HOLD:V.vt;clock.hidden=!timed&&!held;clock.style.setProperty('--v',clamp((g?.gt||0)/span,0,1));clock.classList.toggle('low',timed&&sec<=3);clock.classList.toggle('idle',wait);clock.lastChild.textContent=wait?`Timer starts after ${g.need} more chip${g.need===1?'':'s'}`:sec;if(timed&&sec<=3&&sec!==tick&&sec>0)tone(880,880,.05,.1,'square');tick=timed?sec:0;
-  const hum=V.P.filter(p=>!p.bot),rd=hum.filter(p=>p.rd).length,solo=V.race&&V.ph==='play'||hum.length<2;go.hidden=!held;go.disabled=!!me?.rd;go.textContent=(V.ph==='show'||g?.ok?'Carry on':!V.race&&g?.tr>=TRIES?'Show me an order':'Try again')+(solo?'':` (${rd} of ${hum.length} ready)`);
+  const hum=V.P.filter(p=>!p.bot&&!p.away),rd=hum.filter(p=>p.rd).length,solo=V.race&&V.ph==='play'||hum.length<2;go.hidden=!held;go.disabled=!!me?.rd;go.disabled||=S.tv;go.textContent=S.tv?`Press “${nextWord(V.ph,g)}” on your phone (${rd} of ${hum.length})`:(V.race?V.ph==='show'||g?.ok?'Carry on':'Try again':nextWord(V.ph,g))+(solo?'':` (${rd} of ${hum.length} ready)`);
   const cnt=Array(N).fill(0);if(timed)for(const p of V.P){const c=p.id===S.meId?myPan(g):p.v;if(c>=0)cnt[c]++}const lead=max(...cnt);again.hidden=!(V.race&&picking&&g.o.length);
   pans.forEach((p,i)=>{const l=play?.lv[i]||0,used=!!(g?.lv[i]||l),my=myPan(g)===i&&!used;p.className='pan '+(used?'used ':'')+(held?'held ':'')+(lead&&cnt[i]===lead?'lead ':'')+(g?.st==='grow'&&g.o.at(-1)===i?'won ':'')+(l===MAX?'max ':'')+(my?'mine ':'')+(V.race&&cur===i&&!used&&!touch?'cur':'');p.disabled=!picking||used;const t=l?l===MAX?'MAX':'Lv '+l:'';if(p.children[1].textContent!==t)p.children[1].textContent=t;})}
  notebook(on&&V.ph==='play');
  lobby(S,{show:on&&(V.ph==='lobby'||V.ph==='over'),n,bots,ready:n>0,start:V.ph==='over'?'Back to lobby':'Start game',wait:'The host starts the game. '+(V.race?'You will race on your own islands.':'You will all share one island.')});modeB.textContent=V.race?'Mode: Race, everyone has their own island':'Mode: Together, vote on one island';timeB.hidden=!!V.race;timeB.textContent=`Last-chip timer: ${V.vt} seconds`;
  kit.results(V.race?'Island '+(V.il+1)+' results':V.solved?'Island '+(V.il+1)+' is all grown':'So close. Best was '+(V.res[0]?.b||0),on&&V.ph==='end'?[...V.P].sort((a,b)=>b.score-a.score).map(p=>{const r=V.res.find(r=>r.id===p.id);return{co:p.co,nm:p.nm,me:p.id===S.meId,cells:[V.race?(r?.b||0)+' / '+FULL:'','+'+p.got,p.score+' pts']}}):null,V.il+1<ISLANDS?'Next island':'See the winner');
  const can=V.P.find(p=>p.id===g?.can),tie=picking&&!V.race&&!dock.hidden&&pans.filter(p=>p.classList.contains('lead')).length>1;
- hint(picking&&innerHeight>480?tie?`It’s a tie! ${can?.id===S.meId?'Your chip decides':can?.nm+'’s chip decides'} if ${can?.id===S.meId?'yours':'it'} is on one of them.`:V.il===0&&g.tr===1?g.o.length===0?V.race?'Drop your chip on a panel to plant it.':'Move your chip to what you think comes first.':g.o.length===1?'Everything planted can grow each turn.':g.o.length<4?'A bubble shows what something is waiting for.':'':'':'')}
+ hint(picking&&innerHeight>480?tie?`It’s a tie! ${can?.id===S.meId?'Your chip decides':can?.nm+'’s chip decides'} if ${can?.id===S.meId?'yours':'it'} is on one of them.`:V.il===0&&g.tr===1?g.o.length===0?V.race?'Drop your chip on a panel to plant it.':S.tv?'Tap what you think comes first on your phone.':'Move your chip to what you think comes first.':g.o.length===1?'Everything planted can grow each turn.':g.o.length<4?'A bubble shows what something is waiting for.':'':'':'')}
 function drawWaits(g){const show=S.playing&&V.ph==='play'&&g?.st==='pick'&&play;ITEMS.forEach((_,i)=>{const w=show?waiting(rules(),play.lv,i):-1,d=bubbles[i];d.hidden=w<0;if(w<0)return;if(d.w!==w){d.w=w;d.firstChild.src=IC[w]}V3.set(...top(i,play.lv[i])).project(cam);d.style.transform=`translate(${(V3.x+1)*vw/2}px,${(1-V3.y)*vh/2-8}px) translate(-50%,-100%)`})}
 
 /* ---------- frame loop ---------- */
@@ -105,7 +117,7 @@ function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=min
  V=view();const g=mine();if(g)playback(g,dt);while(S.events.length)fx(S.events.shift());fit();const menu=!S.playing,port=portrait()&&vw<vh,as=vw/vh,lobbyOn=!menu&&(V.ph==='lobby'||V.ph==='over');shift=lerp(shift,menu?1:0,ease(4,dt));lob=lerp(lob,lobbyOn?1:0,ease(4,dt));
  const lv=play?.lv||Array(N).fill(0),sum=total(lv),up=sum===FULL&&(g?.st==='done'||V.solved&&V.ph!=='play'),picking=g?.st==='pick';
  /* Leave room for the panels below and the notebook on the right. */
- const short=vh<=480,h=menu?port?34:21:port?max(24,20/as):short?19.5:max(18.6,24/as);D=lerp(D||h,h,ease(3,dt));cy=lerp(cy,menu?.6:lobbyOn?-1.35:port?-3.1:short?-2.6:-2.6,ease(3,dt));yaw=calm?0:sin(T0*.13)*.05;const d=D/(2*TAN),e=.56;cam.position.set(sin(yaw)*cos(e)*d,cy+sin(e)*d,cos(yaw)*cos(e)*d);cam.lookAt(0,cy,0);cam.far=d+80;cam.near=max(1,d-60);cam.updateProjectionMatrix();cam.setViewOffset(vw,vh,port?0:-shift*vw*.17+(1-shift)*(1-lob)*(short?0:vw*.035),(port?shift*vh*.25:0)+lob*vh*(port?.08:.06),vw,vh);cam.updateMatrixWorld();
+ const short=vh<=480,h=menu?port?34:21:port?max(24,20/as):short?19.5:max(18.6,24/as);D=lerp(D||h,h,ease(3,dt));cy=lerp(cy,menu?.6:lobbyOn?-1.35:port?-3.1:short?-2.6:-2.6,ease(3,dt));tv.update(lobbyOn);yaw=calm?0:sin(T0*.13)*.05;const d=D/(2*TAN),e=.56;cam.position.set(sin(yaw)*cos(e)*d,cy+sin(e)*d,cos(yaw)*cos(e)*d);cam.lookAt(0,cy,0);cam.far=d+80;cam.near=max(1,d-60);cam.updateProjectionMatrix();cam.setViewOffset(vw,vh,S.tv?-lob*vw*.13+(1-lob)*vw*.06:port?0:-shift*vw*.17+(1-shift)*(1-lob)*(short?0:vw*.035),(port?shift*vh*.25:0)+(S.tv?0:lob*vh*(port?.08:.06)),vw,vh);cam.updateMatrixWorld();
  drawIsle(sum/FULL,up,dt,T0);const aim=myPan(g);drawThings(lv,dt,T0,aim>=0?aim:V.race&&cur>=0&&picking&&!lv[cur]?cur:-1);
  const folk=menu||lobbyOn||!V.race?V.P:V.P.filter(p=>p.id===S.meId),lastPlanted=g?.st==='grow'?g.o.at(-1):-1;
  drawFolk(folk,dt,T0,{meId:S.meId,menu,cheer:up,goal:p=>g?.st==='grow'&&play?.t<1.6?lastPlanted:picking&&V.ph==='play'?p.id===S.meId?aim:p.v:-1});
